@@ -12,7 +12,10 @@ export function Stub({ no, fn, desc }: { no: string; fn: string; desc: string })
     <Shell>
       <main className="pmain" ref={ref}>
         <div className="win">
-          <div className="win-head"><span>{`~/${fn}`}</span><span className="acc">● ROUTED</span></div>
+          <div className="win-head">
+            <span>{`~/${fn}`}</span>
+            <span className="acc">● ROUTED</span>
+          </div>
           <div className="win-body">
             <div className="ptitle">$ {fn}</div>
             <div className="pnote">

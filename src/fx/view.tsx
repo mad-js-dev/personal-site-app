@@ -3,8 +3,12 @@ import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 
-const EXIT_MS = 240
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const EXIT_MS = 240
+export const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Set by the glitch pipeline before a route swap: the incoming view skips
+ *  its entrance timeline (the canvas already carries the motion). */
+export const fxGate = { skipEnter: false }
 
 /** Intercepts location changes: plays a short exit on the current view,
  *  then swaps. `display` is the location whose content is MOUNTED;
@@ -58,6 +62,10 @@ export function useEnter<T extends HTMLElement>(
     const el = ref.current
     if (!el) return
     if (reduced()) return
+    if (fxGate.skipEnter) {
+      fxGate.skipEnter = false
+      return
+    }
     const ctx = gsap.context(() => {
       // fromTo tweens carry their own 'from' state (immediateRender) —
       // the container itself must stay untouched or the view never shows.
