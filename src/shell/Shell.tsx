@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 const TICKER = (
   <>
@@ -7,14 +9,41 @@ const TICKER = (
   </>
 )
 
+const MENU: Array<{ no: string; label: string; to: string }> = [
+  { no: '[01]', label: 'blog.open()', to: '/blog' },
+  { no: '[02]', label: 'portfolio.ls()', to: '/portfolio' },
+  { no: '[03]', label: 'cat cv.pdf', to: '/cv' },
+  { no: '[04]', label: 'mail --compose', to: '/contact' },
+]
+
 export function Shell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false)
   return (
     <>
       <header className="top">
         <span><b>●</b>&nbsp; SESSION: brayser@life — UTC-3</span>
-        <span>ED.01 / 2026</span>
-        <span className="live">STATUS: OPEN TO WORK</span>
+        <span className="mid">ED.01 / 2026</span>
+        <span className="topright">
+          <span className="live">STATUS: OPEN TO WORK</span>
+          <button className="burger" aria-label="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <span className="b" />
+            <span className="b accline" />
+            <span className="b" />
+          </button>
+        </span>
       </header>
+
+      {open && (
+        <nav className="mmenu open" aria-label="site menu">
+          {MENU.map((m) => (
+            <Link key={m.to} to={m.to} onClick={() => setOpen(false)}>
+              <span><span className="mno">{m.no}</span>{m.label}</span>
+              <span style={{ color: 'var(--acc)' }}>→</span>
+            </Link>
+          ))}
+          <div className="mm-note">ED.01 / 2026 — ONE SINGLE SITE</div>
+        </nav>
+      )}
 
       {children}
 
@@ -26,7 +55,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <a href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN</a>
           <a href="https://github.com" target="_blank" rel="noreferrer">GITHUB</a>
           <a href="https://x.com" target="_blank" rel="noreferrer">X</a>
-          <span>PHOSPHOR P1</span>
+          <span className="hide-m">PHOSPHOR P1</span>
           <span className="glow" style={{ color: 'var(--acc)' }}>13:37:00</span>
         </div>
       </div>

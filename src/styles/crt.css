@@ -6,11 +6,11 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{background:var(--bg)}
-#root{display:flex;flex-direction:column;min-height:100vh}
+#root{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 body{
   background:var(--bg); color:var(--ink);
   font-family:'JetBrains Mono',monospace;
-  min-height:100vh; display:flex; flex-direction:column; font-size:14px; overflow:hidden;
+  min-height:100svh; display:flex; flex-direction:column; font-size:14px;
 }
 ::selection{background:var(--acc);color:#041008}
 a{color:inherit;text-decoration:none}
@@ -23,6 +23,7 @@ a{color:inherit;text-decoration:none}
 .statusbar{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:12px 26px;font-size:12px;color:var(--dim)}
 .statusbar .g{display:flex;gap:26px}
 .statusbar a:hover{color:var(--ink)}
+.top .topright{display:flex;align-items:center;gap:14px}
 
 .ticker{border-top:1px solid var(--line);border-bottom:0;overflow:hidden;white-space:nowrap}
 .ticker .strip{display:inline-block;color:var(--dim);font-size:12px;white-space:nowrap;animation:tk 40s linear infinite}
@@ -85,3 +86,47 @@ a{color:inherit;text-decoration:none}
 .pback{margin-top:auto;padding-top:18px;font-size:12px;color:var(--dim)}
 .pback a:hover{color:var(--acc)}
 .backarr{color:var(--acc)}
+
+/* burger + mobile menu (shown <768) ------------------------------- */
+.burger{display:none;background:#060a07;border:1px solid var(--line);padding:9px 10px;cursor:pointer}
+.burger .b{display:block;width:16px;height:2px;background:var(--ink);margin:3px 0}
+.burger .b.accline{background:var(--acc);box-shadow:0 0 8px rgba(73,245,156,.6)}
+.mmenu{position:fixed;top:42px;right:10px;left:46%;z-index:20;border:1px solid var(--acc);background:#08110c;box-shadow:0 0 34px rgba(73,245,156,.25);padding:4px;display:none}
+.mmenu.open{display:flex;flex-direction:column}
+.mmenu a{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;font-size:13px;color:var(--ink);border-bottom:1px dashed var(--line)}
+.mmenu a:last-of-type{border-bottom:0}
+.mmenu a:hover{background:var(--hot)}
+.mmenu a .mno{color:var(--acc);font-weight:700;margin-right:10px}
+.mmenu .mm-note{padding:9px 14px 11px;font-size:9.5px;letter-spacing:.18em;color:var(--dim)}
+
+/* responsive — MUST stay after every base rule above --------------- */
+@media (max-width:1199px){
+  .top{padding:11px 18px}
+  .top .mid{display:none}
+  .wmain{padding:24px 24px 14px}
+  .pmain{padding:20px 24px}
+}
+@media (max-width:767px){
+  .burger{display:block}
+  .top{padding:10px 12px}
+  .wmain{padding:16px 14px 10px}
+  .pmain{padding:14px 12px}
+  .boot{flex-direction:column;gap:1px;font-size:11.5px}
+  .hero{margin-top:14px}
+  .big{font-size:clamp(25px,8.4vw,34px)}
+  .role{font-size:12px;line-height:1.7}
+  .cmds{grid-template-columns:1fr;gap:9px;margin:16px 0 12px}
+  .cmd{padding:13px 14px;font-size:12.5px}
+  .cmd .desc{display:none}
+  .sync{font-size:10.5px;flex-wrap:wrap;gap:8px}
+  .actions{gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pill{padding:10px 13px;font-size:11px}
+  .ticker .strip{font-size:10.5px}
+  .statusbar{font-size:10px;flex-wrap:wrap;gap:6px 12px}
+  .statusbar .g{gap:14px}
+  .win-head{font-size:10.5px}
+}
+@media (max-width:479px){
+  .big{font-size:clamp(21px,8.8vw,26px)}
+  .top .live{display:none}
+}
