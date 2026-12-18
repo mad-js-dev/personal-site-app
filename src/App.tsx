@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ViewExit } from './fx/view'
+import { Frame } from './frame/Frame'
 import { useAppTransition, warmGlitch } from './fx/glitch/pipeline'
 
 export default function App() {
@@ -19,14 +20,16 @@ export default function App() {
 
   return (
     <ViewExit exiting={exiting}>
-      <Routes location={display} key={display.pathname}>
-        <Route path="/" element={<Home />} />
-        <Route path="/blog" element={<Home initialSection="blog" />} />
-        <Route path="/portfolio" element={<Home initialSection="portfolio" />} />
-        <Route path="/cv" element={<Home initialSection="cv" />} />
-        <Route path="/contact" element={<Home initialSection="contact" />} />
-        <Route path="*" element={<Home />} />
-      </Routes>
+      <Frame>
+        <Routes location={display} key={display.pathname}>
+          <Route path="/" element={<Home />} />
+          <Route path="/blog" element={<Home initialSection="blog" />} />
+          <Route path="/portfolio" element={<Home initialSection="portfolio" />} />
+          <Route path="/cv" element={<Home initialSection="cv" />} />
+          <Route path="/contact" element={<Home initialSection="contact" />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </Frame>
     </ViewExit>
   )
 }

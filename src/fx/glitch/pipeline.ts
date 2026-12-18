@@ -72,7 +72,12 @@ export async function glitchSwap(swap: () => void): Promise<boolean> {
   try {
     const m = await ensure()
     if (!m) return false
-    const rootEl = document.querySelector<HTMLElement>('#root')
+    // framed desktop: glitch the GLASS (the screen inside the machine);
+    // frameless: glitch the whole viewport as before.
+    const { frameTarget } = await import('../../frame/target')
+    const rootEl =
+      frameTarget.framed && frameTarget.screen ? frameTarget.screen : document.querySelector<HTMLElement>('#root')
+    const bezelEl = frameTarget.framed ? frameTarget.bezel : null
     if (!rootEl) return false
 
     const scale = Math.min(2, window.devicePixelRatio || 1)
@@ -87,7 +92,7 @@ export async function glitchSwap(swap: () => void): Promise<boolean> {
     await app.init({
       preference: 'webgl',
       backgroundAlpha: 0,
-      resizeTo: window,
+      resizeTo: bezelEl ?? window,
       antialias: false,
       autoDensity: true,
       resolution: scale,
@@ -95,9 +100,15 @@ export async function glitchSwap(swap: () => void): Promise<boolean> {
     })
     overlayCanvas = app.canvas as unknown as HTMLCanvasElement
     overlayCanvas.classList.add('glitch-overlay')
-    overlayCanvas.style.cssText =
-      'position:fixed;inset:0;width:100vw;height:100vh;z-index:15;pointer-events:auto;'
-    document.body.appendChild(overlayCanvas)
+    if (bezelEl) {
+      overlayCanvas.style.cssText =
+        'position:absolute;inset:0;width:100%;height:100%;z-index:28;pointer-events:auto;overflow:hidden;'
+      bezelEl.appendChild(overlayCanvas)
+    } else {
+      overlayCanvas.style.cssText =
+        'position:fixed;inset:0;width:100vw;height:100vh;z-index:15;pointer-events:auto;'
+      document.body.appendChild(overlayCanvas)
+    }
 
     const uniforms = new UniformGroup({
       uStrength: { value: 0, type: 'f32' },
