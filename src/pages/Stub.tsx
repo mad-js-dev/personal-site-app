@@ -1,10 +1,16 @@
 import { Link } from 'react-router-dom'
 import { Shell } from '../shell/Shell'
+import { useEnter } from '../fx/view'
 
 export function Stub({ no, fn, desc }: { no: string; fn: string; desc: string }) {
+  const ref = useEnter<HTMLDivElement>((el, tl) => {
+    tl.fromTo(el.querySelector('.win'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35 }, 0)
+      .fromTo(el.querySelector('.ptitle'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.15)
+  })
+
   return (
     <Shell>
-      <main className="pmain">
+      <main className="pmain" ref={ref}>
         <div className="win">
           <div className="win-head"><span>{`~/${fn}`}</span><span className="acc">● ROUTED</span></div>
           <div className="win-body">

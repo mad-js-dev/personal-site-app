@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Shell } from '../shell/Shell'
+import { useEnter } from '../fx/view'
 
 const BOOT: Array<[string, string]> = [
   ['00:00.01 [ OK ]', 'network.link'],
@@ -18,14 +19,21 @@ const COMMANDS: Array<{ no: string; fn: string; desc: string; to: string }> = [
 ]
 
 export default function Home() {
+  const ref = useEnter<HTMLDivElement>((el, tl) => {
+    tl.fromTo(el.querySelectorAll('.boot > div'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.3 }, 0)
+      .fromTo(el.querySelector('.hero'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, 0.12)
+      .fromTo(el.querySelectorAll('.cmds .cmd'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, stagger: 0.07 }, 0.28)
+      .fromTo(el.querySelector('.sync'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5)
+      .fromTo(el.querySelectorAll('.pill'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05 }, 0.55)
+  })
+
   return (
     <Shell>
-      <main className="wmain">
+      <main className="wmain" ref={ref}>
         <div className="boot">
-          {BOOT.map(([stamp, msg], i) => (
+          {BOOT.map(([stamp, msg]) => (
             <div key={msg}>
               <span className="stamp">{stamp}</span> <span className="ok">✓</span> {msg}
-              {(i + 1) % 2 === 0 ? <br /> : null}
             </div>
           ))}
         </div>
