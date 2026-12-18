@@ -105,6 +105,8 @@ a{color:inherit;text-decoration:none}
   .top .mid{display:none}
   .wmain{padding:24px 24px 14px}
   .pmain{padding:20px 24px}
+  .boot{flex-wrap:wrap;gap:8px 12px}
+  .boot div{flex:1 1 30%;min-width:225px}
 }
 @media (max-width:767px){
   .burger{display:block}
