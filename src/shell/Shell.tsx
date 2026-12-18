@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -18,6 +18,19 @@ const MENU: Array<{ no: string; label: string; to: string }> = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const hudRef = useRef<HTMLDivElement>(null)
+
+  // bottom HUD is fixed; pages reserve its height via --hud-h
+  useEffect(() => {
+    const hud = hudRef.current
+    if (!hud) return
+    const set = () => document.documentElement.style.setProperty('--hud-h', `${hud.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(hud)
+    return () => ro.disconnect()
+  }, [])
+
   return (
     <>
       <header className="top">
@@ -47,16 +60,18 @@ export function Shell({ children }: { children: ReactNode }) {
 
       {children}
 
-      <div className="ticker"><div className="strip">{TICKER}</div></div>
+      <div className="hud" ref={hudRef}>
+        <div className="ticker"><div className="strip">{TICKER}</div></div>
 
-      <div className="statusbar">
-        <span>© 2026 BRAYSER BRYCE'R — ALL SYSTEMS NOMINAL</span>
-        <div className="g">
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN</a>
-          <a href="https://github.com" target="_blank" rel="noreferrer">GITHUB</a>
-          <a href="https://x.com" target="_blank" rel="noreferrer">X</a>
-          <span className="hide-m">PHOSPHOR P1</span>
-          <span className="glow" style={{ color: 'var(--acc)' }}>13:37:00</span>
+        <div className="statusbar">
+          <span>© 2026 BRAYSER BRYCE'R — ALL SYSTEMS NOMINAL</span>
+          <div className="g">
+            <a href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN</a>
+            <a href="https://github.com" target="_blank" rel="noreferrer">GITHUB</a>
+            <a href="https://x.com" target="_blank" rel="noreferrer">X</a>
+            <span className="hide-m">PHOSPHOR P1</span>
+            <span className="glow" style={{ color: 'var(--acc)' }}>13:37:00</span>
+          </div>
         </div>
       </div>
 
