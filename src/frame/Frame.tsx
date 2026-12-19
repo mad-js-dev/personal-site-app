@@ -234,11 +234,11 @@ export function Frame({ children }: { children: ReactNode }) {
             aria-label="screen light mode"
             onClick={() => setMode(mode === 'dark' ? 'light' : 'dark')}
           >
-            <span className="sw-side">DARK</span>
+            <span className="sw-side">LIGHT</span>
             <span className="sw-track" aria-hidden="true">
               <span className="sw-nub" />
             </span>
-            <span className="sw-side">SIDE B</span>
+            <span className="sw-side">DARK</span>
           </button>
 
           <span className="seam" />
