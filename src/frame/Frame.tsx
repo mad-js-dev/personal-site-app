@@ -242,7 +242,6 @@ export function Frame({ children }: { children: ReactNode }) {
           </button>
 
           <span className="seam" />
-          <span className="engrave it-center">PHOSPHOR P1</span>
         </aside>
       </div>
     </Ctx.Provider>
