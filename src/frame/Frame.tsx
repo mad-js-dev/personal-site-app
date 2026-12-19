@@ -128,8 +128,6 @@ export function Frame({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={ctx}>
       <div className="frame" data-theme={theme}>
-        <div className="weather" aria-hidden="true" />
-
         <aside className="navrail" aria-label="site menu">
           <div className="nr-grip" aria-hidden="true" />
           <nav className="nr-keys">

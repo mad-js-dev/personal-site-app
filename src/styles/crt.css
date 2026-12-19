@@ -217,7 +217,6 @@ html.fr-framed.fr-light .navrail{background:linear-gradient(90deg,#7d8167,#62664
 html.fr-framed.fr-light .instrail{background:linear-gradient(90deg,#6e7258,#585c44 60%,#6e7258)}
 html.fr-framed.fr-light .dk-label{color:#3f4432}
 html.fr-framed.fr-light .engrave{color:#4b4f3b}
-html.fr-framed.fr-light .weather{opacity:.55}
 html.fr-light body,html.fr-light html{background:var(--bg)}
 
 /* machine frame layer (desktop only) -----------------------------------
@@ -225,8 +224,7 @@ html.fr-light body,html.fr-light html{background:var(--bg)}
    right rail = instruments, top/bottom decks chassis; the app renders
    full-bleed below 1280 (Frame.tsx gates the DOM via matchMedia).
    Themes are token sets on .frame[data-theme]; weathering is one
-   .weather overlay above the chrome (pointer-events none, screen sits
-   above it so the GLASS is never weathered). */
+    .frame[data-theme]; weathering layer removed (2026-12-19). */
 .frame{
   --ch-1:#3a412e; --ch-2:#2b3122; --ch-3:#1e2418;
   --ch-line:#0d100a; --ch-hi:rgba(220,230,200,.14);
@@ -242,18 +240,11 @@ html.fr-light body,html.fr-light html{background:var(--bg)}
   background:linear-gradient(160deg,#2b3122 0%,#1e2418 60%,#161a10 100%);
 }
 /* weathering: non-screen surfaces only */
-.weather{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:10px;
-  background:
-    linear-gradient(90deg,rgba(120,100,58,.16),rgba(120,100,58,0) 55%) 8% 0/90px 100% no-repeat,
-    linear-gradient(90deg,rgba(120,100,58,.12),rgba(120,100,58,0) 55%) 92% 0/120px 100% no-repeat,
-    linear-gradient(180deg,rgba(96,82,46,.14),transparent 26%) 0 0/100% 190px no-repeat,
-    linear-gradient(55deg,transparent 46%,rgba(212,224,178,.24) 49%,rgba(212,224,178,.28) 50%,transparent 53%) 12% 22%/90px 3px no-repeat,
-    linear-gradient(-40deg,transparent 46%,rgba(212,224,178,.18) 49%,rgba(212,224,178,.24) 50%,transparent 53%) 78% 66%/120px 3px no-repeat,
-    radial-gradient(circle 4px at 5.2% 14%,#9aa08c 0 28%,#565c44 46%,rgba(0,0,0,0) 70%) no-repeat,
-    radial-gradient(circle 3px at 96.4% 33%,#8f947c 0 28%,#4c513c 48%,rgba(0,0,0,0) 72%) no-repeat,
-    radial-gradient(circle 5px at 93.6% 78%,#8f947c 0 22%,#4c513c 44%,rgba(0,0,0,0) 68%) no-repeat,
-    radial-gradient(120px 90px at 2% 4%,rgba(40,36,20,.42),transparent 70%) no-repeat,
-    radial-gradient(140px 100px at 98% 96%,rgba(40,36,20,.46),transparent 70%) no-repeat;
+/* weathering overlay REMOVED per Brayser (2026-12-19) — gradients carry
+   the surfaces alone; texture films return per-theme under the glass
+   contract (z 6) when the parked texture pass resumes */
+.frame[data-theme="frontline"]{
+  background:linear-gradient(160deg,#2b3122 0%,#1e2418 60%,#161a10 100%);
 }
 .frame *{box-sizing:border-box}
 
