@@ -6,9 +6,25 @@ import gsap from 'gsap'
 export const EXIT_MS = 240
 export const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Set by the glitch pipeline before a route swap: the incoming view skips
- *  its entrance timeline (the canvas already carries the motion). */
-export const fxGate = { skipEnter: false }
+/** Set by the glitch pipeline before a route swap: the incoming view(s)
+ *  skip their entrance timelines (the canvas already carries the motion).
+ *  Counts consumptions — page hook + nested hooks (panels) each take one,
+ *  so EVERY entrance in a glitched arrival mounts pre-animated. */
+export const fxGate = {
+  skip: false,
+  /** skip budget remaining for the arriving view's entrances */
+  pend: 0,
+}
+
+/** Take one skip slot; true while budget remains (glitched arrivals give 2). */
+export function consumeSkip(): boolean {
+  if (fxGate.pend > 0) {
+    fxGate.pend -= 1
+    return true
+  }
+  return fxGate.skip
+}
+
 
 /** Intercepts location changes: plays a short exit on the current view,
  *  then swaps. `display` is the location whose content is MOUNTED;
@@ -62,8 +78,7 @@ export function useEnter<T extends HTMLElement>(
     const el = ref.current
     if (!el) return
     if (reduced()) return
-    if (fxGate.skipEnter) {
-      fxGate.skipEnter = false
+    if (consumeSkip()) {
       return
     }
     const ctx = gsap.context(() => {

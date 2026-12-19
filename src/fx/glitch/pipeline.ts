@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { reduced, fxGate, EXIT_MS } from '../view'
+import { EXIT_MS, reduced, fxGate } from '../view'
 import { GLITCH_VERT, GLITCH_FRAG } from './shader'
 
 type Mods = {
@@ -180,7 +180,7 @@ export async function glitchSwap(swap: () => void): Promise<boolean> {
 
     // 3 — swap the router underneath at peak strength
     swap()
-    fxGate.skipEnter = true
+    fxGate.pend = 2
     await new Promise((r) => setTimeout(r, 60)) // let React commit the incoming view
 
     // 4 — snapshot the incoming view, texture-swap, glitch back in
@@ -225,14 +225,14 @@ export function useAppTransition() {
   useEffect(() => {
     if (location.pathname === display.pathname) return
     let cancelled = false
-    fxGate.skipEnter = true
+    fxGate.pend = 2
     ;(async () => {
       const ok = await glitchSwap(() => {
         if (!cancelled) setDisplay(location)
       })
       if (cancelled) return
       if (ok) return
-      fxGate.skipEnter = false
+      fxGate.pend = 0
       setExiting(true)
       setTimeout(() => {
         if (!cancelled) {
