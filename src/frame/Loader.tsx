@@ -30,7 +30,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
         const next = phase.it + 1
         if (next >= CYCLE * CYCLES) onDone()
         else setPhase({ kind: 'dots', it: next })
-      }, 1000)
+      }, TYPE_MS)
     }
     return () => clearTimeout(timer)
   }, [phase, onDone])
