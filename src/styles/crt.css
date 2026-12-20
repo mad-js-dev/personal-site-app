@@ -394,7 +394,7 @@ html.fr-framed #root{padding-bottom:0}
   .hero{margin-top:14px}
   .big{font-size:clamp(25px,8.4vw,34px)}
   .role{font-size:12px;line-height:1.7}
-  .cmds{grid-template-columns:1fr;gap:9px;margin:16px 0 12px}
+  .cmds{gap:9px;margin:16px 0 12px}
   .cmd{padding:13px 14px;font-size:12.5px}
   .cmd .desc{display:none}
   .sync{font-size:10.5px;flex-wrap:wrap;gap:8px}
