@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const TEXT = 'Loading...'
 const TYPE_MS = 70      // per letter, typed (and rewound) as if hand-run
 const HOLD_MS = 600     // the word stands this long before rewinding
-const REPLAYS = 1       // how many rewind-replay beats play
+const REPLAYS = 2       // how many rewind-replay beats play
 const EXIT_MS = 420     // fade-out before the home takes over
 
 type Phase =
