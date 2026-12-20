@@ -75,7 +75,10 @@ export default function Loader({ onDone }: { onDone: () => void }) {
 
   return (
     <div className={'loader' + (phase.kind === 'exit' ? ' off' : '')} role="status" aria-label="loading">
-      <span className="loader-text">
+      <span
+        className="loader-text"
+        style={{ ['--caret-n' as string]: String(letters) }}
+      >
         {TEXT.split('').map((ch, i) => (
           <span key={i} className={'ld-ch' + (i < letters ? ' on' : '')} aria-hidden={i >= letters}>
             {ch}

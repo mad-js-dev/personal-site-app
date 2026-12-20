@@ -431,9 +431,13 @@ html.fr-framed #root{padding-bottom:0}
 .loader{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .loader{transition:opacity .42s ease}
 .loader.off{opacity:0}
-.loader-text{font-size:15px;letter-spacing:.34em;color:var(--phos-bright);text-shadow:0 0 16px rgba(var(--acc-rgb),.3)}
-.ld-ch{opacity:0;filter:blur(3px);max-width:0;overflow:hidden;white-space:pre;display:inline-block;transition:opacity .16s ease, filter .16s ease, max-width .07s linear}
-.ld-ch.on{opacity:1;filter:blur(0);max-width:1.1em}
+.loader-text{display:inline-grid;grid-template-columns:repeat(10,1ch);position:relative;
+  font-size:15px;letter-spacing:.34em;color:var(--phos-bright);text-shadow:0 0 16px rgba(var(--acc-rgb),.3)}
+.ld-ch{display:block;margin:0;overflow:visible;opacity:0;filter:blur(3px);transition:opacity .16s ease, filter .16s ease}
+.ld-ch.on{opacity:1;filter:blur(0)}
 /* ld-dots removed 2026-12-19 (ellipsis out of the loader); the letters (.ld-ch) carry the whole animation. */
-.loader-caret{color:var(--acc);display:inline-block;transform:translateY(-.18em);animation:caretblink 1s steps(1) infinite}
+.loader-caret{position:absolute;left:calc(var(--caret-n,0) * 1ch + 2px);top:50%;
+  transform:translateY(-52%);display:inline-block;
+  transition:left .09s linear;
+  color:var(--acc);animation:caretblink 1s steps(1) infinite}
 @keyframes caretblink{50%{opacity:0}}
