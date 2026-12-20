@@ -398,8 +398,8 @@ html.fr-framed #root{padding-bottom:0}
   .cmd{padding:13px 14px;font-size:12.5px}
   /* two-line command cards: [01] on top, command under, arrow floats top-right */
   .cmd{position:relative;flex-direction:column;align-items:flex-start;gap:3px}
-  .cmd .no{display:block;margin-right:0;font-size:11px;letter-spacing:.1em;color:var(--phos-dim2)}
-  .cmd .arr{position:absolute;top:14px;right:14px}
+  .cmd .no{display:block;margin-left:-3px;margin-right:0;font-size:11px;letter-spacing:.1em;color:var(--phos-dim2)}
+  .cmd .arr{position:absolute;top:50%;right:12px;transform:translateY(-50%);font-size:26px;line-height:1}
   .cmd .desc{display:none}
   .sync{font-size:10.5px;flex-wrap:wrap;gap:8px}
   .wmid{padding-top:10px}
