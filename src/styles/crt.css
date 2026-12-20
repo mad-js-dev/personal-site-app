@@ -430,6 +430,7 @@ html.fr-framed #root{padding-bottom:0}
 /* loader — full-viewport boot overlay, theme phosphor, centered */
 .loader{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .loader-text{font-size:15px;letter-spacing:.34em;color:var(--phos-bright)}
-.loader-dots{display:inline-block;min-width:22px;text-align:left;color:var(--acc)}
+.loader-dots{display:inline-block;color:var(--acc);animation:dotpulse 1s cubic-bezier(.2,.8,.3,1)}
+@keyframes dotpulse{0%{opacity:0;letter-spacing:.34em}35%{opacity:1;letter-spacing:.5em}100%{opacity:1;letter-spacing:.34em}}
 .loader-caret{color:var(--acc);animation:caretblink 1s steps(1) infinite}
 @keyframes caretblink{50%{opacity:0}}

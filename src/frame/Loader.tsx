@@ -1,37 +1,49 @@
 import { useEffect, useState } from 'react'
 
 const TEXT = 'Loading'
-const ITERATIONS = 3   // 1s per ellipsis step; home releases after
+const DOTS = '...'
+const TYPE_MS = 70      // per letter, as if hand-typed
+const ITERATIONS = 3    // full dots-pulse per second, after the word is typed
 
-/** Center-of-screen boot loader: text + ellipsis, one dot per second.
- *  FE-only today — the full-stack build later drives ITERATIONS/progress
- *  with real loading states. Reduced-motion: skipped entirely. */
+type Phase = { kind: 'type'; letters: number } | { kind: 'dots'; it: number }
+
+/** Center-of-screen boot loader: caret alone on the left, the word types
+ *  letter by letter, then the three dots pulse once per second ×3 → onDone.
+ *  Reduced-motion: skipped entirely. Full-stack later drives real states. */
 export default function Loader({ onDone }: { onDone: () => void }) {
-  const [step, setStep] = useState(0)
+  const [phase, setPhase] = useState<Phase>({ kind: 'type', letters: 0 })
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       onDone()
       return
     }
-    const i = setInterval(() => {
-      setStep((s) => {
-        if (s + 1 >= ITERATIONS + 1) {
-          clearInterval(i)
-          onDone()
-          return s
-        }
-        return s + 1
-      })
-    }, 1000)
-    return () => clearInterval(i)
-  }, [])
+    let timer: number
+    if (phase.kind === 'type') {
+      if (phase.letters >= TEXT.length) {
+        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: 0 }), 260)
+      } else {
+        timer = window.setTimeout(() => setPhase({ kind: 'type', letters: phase.letters + 1 }), TYPE_MS)
+      }
+    } else {
+      timer = window.setTimeout(() => {
+        if (phase.it + 1 >= ITERATIONS) onDone()
+        else setPhase({ kind: 'dots', it: phase.it + 1 })
+      }, 1000)
+    }
+    return () => clearTimeout(timer)
+  }, [phase, onDone])
+
+  const typed = phase.kind === 'type' ? TEXT.slice(0, phase.letters) : TEXT
+  const showDots = phase.kind === 'dots'
 
   return (
     <div className="loader" role="status" aria-label="loading">
       <span className="loader-text">
-        {TEXT}
-        <span className="loader-dots">{'.'.repeat(step)}</span>
+        {typed}
+        {showDots && (
+          <span key={phase.kind === 'dots' ? phase.it : 0} className="loader-dots">{DOTS}</span>
+        )}
         <span className="loader-caret" aria-hidden="true">▊</span>
       </span>
     </div>
