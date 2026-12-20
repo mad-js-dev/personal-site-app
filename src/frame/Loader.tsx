@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 const TEXT = 'Loading'
 const TYPE_MS = 70      // per letter, as if hand-typed
 const CYCLE = 3         // dots per cycle: 1 → 2 → 3
-const CYCLES = 2        // the cycle runs twice
+const CYCLES = 3        // the cycle runs three times
 const EXIT_MS = 420     // fade-out before the home takes over
 
 type Phase = { kind: 'type'; letters: number } | { kind: 'dots'; it: number } | { kind: 'exit' }
