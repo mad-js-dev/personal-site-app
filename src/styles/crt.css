@@ -429,7 +429,12 @@ html.fr-framed #root{padding-bottom:0}
 
 /* loader — full-viewport boot overlay, theme phosphor, centered */
 .loader{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center}
-.loader-text{font-size:15px;letter-spacing:.34em;color:var(--phos-bright)}
-.loader-dots{display:inline-block;color:var(--acc)}
+.loader{transition:opacity .42s ease}
+.loader.off{opacity:0}
+.loader-text{font-size:15px;letter-spacing:.34em;color:var(--phos-bright);text-shadow:0 0 16px rgba(var(--acc-rgb),.3)}
+.ld-ch{opacity:0;filter:blur(3px);display:inline-block;transition:opacity .15s ease, filter .16s ease}
+.ld-ch.on{opacity:1;filter:blur(0)}
+.ld-dot{opacity:.12;transform:translateY(1.5px);display:inline-block;transition:opacity .17s ease, transform .17s ease}
+.ld-dot.on{opacity:1;transform:none}
 .loader-caret{color:var(--acc);animation:caretblink 1s steps(1) infinite}
 @keyframes caretblink{50%{opacity:0}}

@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react'
 const TEXT = 'Loading'
 const TYPE_MS = 70      // per letter, as if hand-typed
 const CYCLE = 3         // dots per cycle: 1 → 2 → 3
-const CYCLES = 2        // the cycle runs twice, as requested
+const CYCLES = 2        // the cycle runs twice
+const EXIT_MS = 420     // fade-out before the home takes over
 
-type Phase = { kind: 'type'; letters: number } | { kind: 'dots'; it: number }
+type Phase = { kind: 'type'; letters: number } | { kind: 'dots'; it: number } | { kind: 'exit' }
 
-/** Center-of-screen boot loader: caret alone, the word types letter by
- *  letter, then the dots blink one by one (1 → 2 → 3 → 1 → 2 → 3,
- *  two cycles) → onDone. Reduced-motion: skipped entirely. */
+/** Center-of-screen boot loader, fluid version: caret alone → the word
+ *  fades in letter by letter → the dots transition one by one
+ *  (1 → 2 → 3 → 1 → 2 → 3 with a ½s breath between cycles) → the whole
+ *  line fades out into the home. Reduced-motion: skipped entirely. */
 export default function Loader({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'type', letters: 0 })
 
@@ -21,31 +23,43 @@ export default function Loader({ onDone }: { onDone: () => void }) {
     let timer: number
     if (phase.kind === 'type') {
       if (phase.letters >= TEXT.length) {
-        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: 0 }), 360)
+        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: 0 }), 320)
       } else {
         timer = window.setTimeout(() => setPhase({ kind: 'type', letters: phase.letters + 1 }), TYPE_MS)
       }
+    } else if (phase.kind === 'dots') {
+      const next = phase.it + 1
+      if (next >= CYCLE * CYCLES) {
+        timer = window.setTimeout(() => setPhase({ kind: 'exit' }), 450)
+      } else {
+        const betweenCycles = next % CYCLE === 0   // ½s breath between cycles
+        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: next }), betweenCycles ? 500 : TYPE_MS)
+      }
     } else {
-      // pause ½s between ellipsis cycles (after each 1→2→3 run)
-      const betweenCycles = (phase.it + 1) % CYCLE === 0
-      timer = window.setTimeout(() => {
-        const next = phase.it + 1
-        if (next >= CYCLE * CYCLES) onDone()
-        else setPhase({ kind: 'dots', it: next })
-      }, betweenCycles ? 500 : TYPE_MS)
+      timer = window.setTimeout(onDone, EXIT_MS)
     }
     return () => clearTimeout(timer)
   }, [phase, onDone])
 
-  const typed = phase.kind === 'type' ? TEXT.slice(0, phase.letters) : TEXT
-  const dots = phase.kind === 'dots' ? '.'.repeat((phase.it % CYCLE) + 1) : ''
+  const letters = phase.kind === 'type' ? phase.letters : TEXT.length
+  const inDots = phase.kind === 'dots'
 
   return (
-    <div className="loader" role="status" aria-label="loading">
+    <div className={'loader' + (phase.kind === 'exit' ? ' off' : '')} role="status" aria-label="loading">
       <span className="loader-text">
-        {typed}
-        {dots && <span className="loader-dots">{dots}</span>}
-        <span className="loader-caret" aria-hidden="true">▊</span>
+        {TEXT.split('').map((ch, i) => (
+          <span key={i} className={'ld-ch' + (i < letters ? ' on' : '')} aria-hidden={i >= letters}>
+            {ch}
+          </span>
+        ))}
+        <span className={'ld-dots'}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={'ld-dot' + (inDots && i <= phase.it % CYCLE ? ' on' : '')} aria-hidden="true">
+              .
+            </span>
+          ))}
+        </span>
+        <span className="loader-caret on" aria-hidden="true">▊</span>
       </span>
     </div>
   )
