@@ -3,10 +3,13 @@ import { Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import { ViewExit } from './fx/view'
 import { Frame } from './frame/Frame'
+import Loader from './frame/Loader'
 import { useAppTransition, warmGlitch } from './fx/glitch/pipeline'
+import { useState } from 'react'
 
 export default function App() {
   const { display, exiting } = useAppTransition()
+  const [booting, setBooting] = useState(true)
 
   // pre-fetch the glitch chunks once the browser is idle... and on ANY
   // pointerdown over a command/menu control (first nav must not pay the chunk)
@@ -24,6 +27,9 @@ export default function App() {
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
   }, [])
+
+  // boot loader: 3 × 1s ellipsis steps, then the home entrance plays
+  if (booting) return <Loader onDone={() => setBooting(false)} />
 
   return (
     <ViewExit exiting={exiting}>
