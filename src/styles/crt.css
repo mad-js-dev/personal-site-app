@@ -434,7 +434,9 @@ html.fr-framed #root{padding-bottom:0}
 .loader-text{font-size:15px;letter-spacing:.34em;color:var(--phos-bright);text-shadow:0 0 16px rgba(var(--acc-rgb),.3)}
 .ld-ch{opacity:0;filter:blur(3px);max-width:0;overflow:hidden;white-space:pre;display:inline-block;transition:opacity .16s ease, filter .16s ease, max-width .07s linear}
 .ld-ch.on{opacity:1;filter:blur(0);max-width:1.1em}
-.ld-dot{opacity:.12;transform:translateY(1.5px);display:inline-block;transition:opacity .17s ease, transform .17s ease}
+.ld-dots{opacity:0;max-width:0;overflow:hidden;white-space:pre;display:inline-block;transition:opacity .3s ease, max-width .3s ease}
+.ld-dots.on{opacity:1;max-width:1.9em;width:auto}
+.ld-dot{opacity:0;transform:translateY(1.5px);display:inline-block;transition:opacity .17s ease, transform .17s ease}
 .ld-dot.on{opacity:1;transform:none}
 .loader-caret{color:var(--acc);animation:caretblink 1s steps(1) infinite}
 @keyframes caretblink{50%{opacity:0}}

@@ -34,7 +34,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
         timer = window.setTimeout(() => setPhase({ kind: 'exit' }), 450)
       } else {
         const betweenCycles = next % CYCLE === 0   // ½s breath between cycles
-        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: next }), betweenCycles ? 500 : TYPE_MS)
+        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: next }), betweenCycles ? 1000 : TYPE_MS)
       }
     } else {
       timer = window.setTimeout(onDone, EXIT_MS)
@@ -53,7 +53,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
             {ch}
           </span>
         ))}
-        <span className={'ld-dots'}>
+        <span className={'ld-dots' + (inDots ? ' on' : '')}>
           {[0, 1, 2].map((i) => (
             <span key={i} className={'ld-dot' + (inDots && i <= phase.it % CYCLE ? ' on' : '')} aria-hidden="true">
               .
