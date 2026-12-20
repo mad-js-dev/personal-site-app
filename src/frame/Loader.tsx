@@ -4,6 +4,7 @@ const TEXT = 'Loading'
 const TYPE_MS = 70      // per letter, as if hand-typed
 const CYCLE = 3         // dots per cycle: 1 → 2 → 3
 const CYCLES = 3        // the cycle runs three times
+const SETTLE_MS = 850   // the typed word stands alone before the dots begin
 const EXIT_MS = 420     // fade-out before the home takes over
 
 type Phase = { kind: 'type'; letters: number } | { kind: 'dots'; it: number } | { kind: 'exit' }
@@ -23,7 +24,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
     let timer: number
     if (phase.kind === 'type') {
       if (phase.letters >= TEXT.length) {
-        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: 0 }), 320)
+        timer = window.setTimeout(() => setPhase({ kind: 'dots', it: 0 }), SETTLE_MS)
       } else {
         timer = window.setTimeout(() => setPhase({ kind: 'type', letters: phase.letters + 1 }), TYPE_MS)
       }
