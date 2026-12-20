@@ -94,7 +94,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
 
   return (
     <div className={'loader' + (phase.kind === 'exit' ? ' off' : '')} role="status" aria-label="loading">
-      <div className={'loader-stack' + (phase.kind === 'boot' || phase.kind === 'exit' ? ' booted' : '')}>
+      <div className="loader-stack">
         <span
           className="loader-text"
           style={{ ['--caret-n' as string]: String(letters) }}
