@@ -66,11 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const fx = (
     <div className={'fxlayer' + (framed ? '' : ' fxlayer-viewport')} aria-hidden="true">
-      <div className="fx scanlines" />
-      <div className="fx aperture" />
-      <div className="fx roll" />
-      <div className="fx flicker" />
-      <div className="fx vignette" />
+      {/* FX overlays removed 2026-12-19 — clean phosphor presentation */}
     </div>
   )
 
