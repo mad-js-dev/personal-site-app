@@ -26,11 +26,13 @@ export default function Loader({ onDone }: { onDone: () => void }) {
         timer = window.setTimeout(() => setPhase({ kind: 'type', letters: phase.letters + 1 }), TYPE_MS)
       }
     } else {
+      // pause ½s between ellipsis cycles (after each 1→2→3 run)
+      const betweenCycles = (phase.it + 1) % CYCLE === 0
       timer = window.setTimeout(() => {
         const next = phase.it + 1
         if (next >= CYCLE * CYCLES) onDone()
         else setPhase({ kind: 'dots', it: next })
-      }, TYPE_MS)
+      }, betweenCycles ? 500 : TYPE_MS)
     }
     return () => clearTimeout(timer)
   }, [phase, onDone])
