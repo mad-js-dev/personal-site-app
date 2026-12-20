@@ -441,3 +441,10 @@ html.fr-framed #root{padding-bottom:0}
   transition:left .09s linear;
   color:var(--acc);animation:caretblink 1s steps(1) infinite}
 @keyframes caretblink{50%{opacity:0}}
+.loader-stack{display:flex;flex-direction:column;align-items:center}
+.loader-boot{margin-top:22px;font-size:11.5px;color:var(--phos-dim2);text-align:left;width:-moz-fit-content;width:fit-content;display:flex;flex-direction:column;gap:3px}
+.loader-boot div{opacity:0;transform:translateY(6px);transition:opacity .14s ease, transform .14s ease}
+.loader-boot div{opacity:1;transform:none}
+.loader-boot .stamp{color:var(--phos-faint)}
+.loader-boot .ok{color:var(--acc)}
+html.fr-light .loader-boot{color:var(--phos-dim2)}
