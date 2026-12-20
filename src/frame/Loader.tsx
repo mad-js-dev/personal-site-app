@@ -94,7 +94,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
 
   return (
     <div className={'loader' + (phase.kind === 'exit' ? ' off' : '')} role="status" aria-label="loading">
-      <div className="loader-stack">
+      <div className={'loader-stack' + (phase.kind === 'boot' || phase.kind === 'exit' ? ' booted' : '')}>
         <span
           className="loader-text"
           style={{ ['--caret-n' as string]: String(letters) }}
@@ -107,8 +107,8 @@ export default function Loader({ onDone }: { onDone: () => void }) {
           <span className="loader-caret" aria-hidden="true">▊</span>
         </span>
         <div className="loader-boot">
-          {BOOT.slice(0, bootN).map(([stamp, msg]) => (
-            <div key={msg}>
+          {BOOT.map(([stamp, msg], i) => (
+            <div key={msg} className={i < bootN ? 'in' : undefined}>
               <span className="stamp">{stamp}</span> <span className="ok">✓</span> {msg}
             </div>
           ))}
