@@ -28,20 +28,23 @@ export default function App() {
     return () => document.removeEventListener('pointerdown', onDown)
   }, [])
 
-  // boot loader: 3 × 1s ellipsis steps, then the home entrance plays
-  if (booting) return <Loader onDone={() => setBooting(false)} />
-
+  // boot loader renders INSIDE the frame's glass on desktop (a child of
+  // Frame), frameless it's a full-viewport overlay; then the home plays
   return (
     <ViewExit exiting={exiting}>
       <Frame>
-        <Routes location={display} key={display.pathname}>
-          <Route path="/" element={<Home />} />
-          <Route path="/blog" element={<Home initialSection="blog" />} />
-          <Route path="/portfolio" element={<Home initialSection="portfolio" />} />
-          <Route path="/cv" element={<Home initialSection="cv" />} />
-          <Route path="/contact" element={<Home initialSection="contact" />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
+        {booting ? (
+          <Loader onDone={() => setBooting(false)} />
+        ) : (
+          <Routes location={display} key={display.pathname}>
+            <Route path="/" element={<Home />} />
+            <Route path="/blog" element={<Home initialSection="blog" />} />
+            <Route path="/portfolio" element={<Home initialSection="portfolio" />} />
+            <Route path="/cv" element={<Home initialSection="cv" />} />
+            <Route path="/contact" element={<Home initialSection="contact" />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        )}
       </Frame>
     </ViewExit>
   )

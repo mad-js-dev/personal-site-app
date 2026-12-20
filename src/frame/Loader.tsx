@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useFrame } from './Frame'
 
 const TEXT = 'Loading...'
 const TYPE_MS = 70      // per letter, typed (and rewound) as if hand-run
@@ -32,6 +33,7 @@ type Phase =
 export default function Loader({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'type', letters: 0 })
   const replaysRef = useRef(0)
+  const { framed } = useFrame()
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -93,7 +95,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
   const bootN = phase.kind === 'boot' ? phase.n : phase.kind === 'exit' ? BOOT.length : 0
 
   return (
-    <div className={'loader' + (phase.kind === 'exit' ? ' off' : '')} role="status" aria-label="loading">
+    <div className={'loader' + (framed ? '' : ' loader-viewport') + (phase.kind === 'exit' ? ' off' : '')} role="status" aria-label="loading">
       <div className="loader-stack">
         <span
           className="loader-text"

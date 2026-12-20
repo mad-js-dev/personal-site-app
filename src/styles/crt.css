@@ -428,7 +428,8 @@ html.fr-framed #root{padding-bottom:0}
 .mmenu a:not(.on) .mm-on{display:none}
 
 /* loader — full-viewport boot overlay, theme phosphor, centered */
-.loader{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.loader{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:2}
+.loader-viewport{position:fixed;inset:0;z-index:40}
 .loader{transition:opacity .42s ease}
 .loader.off{opacity:0}
 .loader-text{display:inline-grid;grid-template-columns:repeat(10,1ch);position:relative;
