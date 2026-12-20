@@ -22,15 +22,15 @@ type SectionDef = {
 }
 
 const COMMANDS: Array<{ id: Exclude<SectionId, 'intro'>; no: string; fn: string; desc: string }> = [
-  { id: 'blog', no: '[01]', fn: 'blog.open()', desc: 'devlog + articles — in public' },
-  { id: 'portfolio', no: '[02]', fn: 'portfolio.ls()', desc: 'selected projects' },
-  { id: 'cv', no: '[03]', fn: 'cat cv.pdf', desc: 'the centerpiece' },
-  { id: 'contact', no: '[04]', fn: 'mail --compose', desc: 'direct line' },
+  { id: 'blog', no: '01', fn: 'blog.open()', desc: 'devlog + articles — in public' },
+  { id: 'portfolio', no: '02', fn: 'portfolio.ls()', desc: 'selected projects' },
+  { id: 'cv', no: '03', fn: 'cat cv.pdf', desc: 'the centerpiece' },
+  { id: 'contact', no: '04', fn: 'mail --compose', desc: 'direct line' },
 ]
 
 const SECTIONS: Record<string, SectionDef> = {
   blog: {
-    no: '[01]',
+    no: '01',
     fn: 'blog.open()',
     kicker: 'THE BLOG',
     line: 'Write in public, twice over: a devlog for the builds and LinkedIn-targeted articles for the network.',
@@ -42,7 +42,7 @@ const SECTIONS: Record<string, SectionDef> = {
     sync: 'BLOG.SYNC ███░░░ drafting — "goldschmidt 101"',
   },
   portfolio: {
-    no: '[02]',
+    no: '02',
     fn: 'portfolio.ls()',
     kicker: 'THE PORTFOLIO',
     line: 'Selected projects, case by case — what shipped and why.',
@@ -54,7 +54,7 @@ const SECTIONS: Record<string, SectionDef> = {
     sync: 'PORTFOLIO.SYNC ████████░░ 87% — pantry-app rev4 shipped',
   },
   cv: {
-    no: '[03]',
+    no: '03',
     fn: 'cat cv.pdf',
     kicker: 'THE CENTERPIECE',
     line: 'One page that carries everything — read it like a site, take it as a PDF.',
@@ -66,7 +66,7 @@ const SECTIONS: Record<string, SectionDef> = {
     sync: 'CV.SYNC ██████████ 100% — compiled, ready to view',
   },
   contact: {
-    no: '[04]',
+    no: '04',
     fn: 'mail --compose',
     kicker: 'THE DIRECT LINE',
     line: 'One form, no friction. Discussion happens on LinkedIn — the door stays open here.',
@@ -167,17 +167,22 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
 
         <div className="wdock">
           <div className="cmds">
-            {COMMANDS.map((c) => (
-              <button
-                className={'cmd' + (view === c.id ? ' active' : '')}
-                key={c.id}
-                onClick={() => setView(view === c.id ? 'intro' : c.id)}
-              >
-                <span><span className="no">{c.no}</span>{c.fn}</span>
-                <span className="desc">{c.desc}</span>
-                <span className="arr">{view === c.id ? '←' : '→'}</span>
-              </button>
-            ))}
+            {COMMANDS.map((c) => {
+              const sec = { blog: 'BLOG', portfolio: 'PORTFOLIO', cv: 'CV', contact: 'CONTACT' }[c.id]
+              return (
+                <button
+                  className={'cmd' + (view === c.id ? ' active' : '')}
+                  key={c.id}
+                  onClick={() => setView(view === c.id ? 'intro' : c.id)}
+                >
+                  <span className="no">{c.no}</span>
+                  <span className="fn">{c.fn}</span>
+                  <span className="sec">{sec}</span>
+                  <span className="desc">{c.desc}</span>
+                  <span className="arr">{view === c.id ? '←' : '→'}</span>
+                </button>
+              )
+            })}
           </div>
           <div className="sync">
             {active ? active.sync : 'PORTFOLIO.SYNC '}
