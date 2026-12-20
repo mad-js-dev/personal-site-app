@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const TEXT = 'Loading'
+const TEXT = 'Loading...'
 const TYPE_MS = 70      // per letter, as if hand-typed
 const SETTLE_MS = 850   // the typed word (caret riding) stands before the fade
 const EXIT_MS = 420     // fade-out before the home takes over

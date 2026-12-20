@@ -435,5 +435,5 @@ html.fr-framed #root{padding-bottom:0}
 .ld-ch{opacity:0;filter:blur(3px);max-width:0;overflow:hidden;white-space:pre;display:inline-block;transition:opacity .16s ease, filter .16s ease, max-width .07s linear}
 .ld-ch.on{opacity:1;filter:blur(0);max-width:1.1em}
 /* ld-dots removed 2026-12-19 (ellipsis out of the loader); the letters (.ld-ch) carry the whole animation. */
-.loader-caret{color:var(--acc);animation:caretblink 1s steps(1) infinite}
+.loader-caret{color:var(--acc);display:inline-block;transform:translateY(-.18em);animation:caretblink 1s steps(1) infinite}
 @keyframes caretblink{50%{opacity:0}}
