@@ -385,7 +385,7 @@ html.fr-framed #root{padding-bottom:0}
   .boot{flex-wrap:wrap;gap:8px 12px}
   .boot div{flex:1 1 30%;min-width:225px}
 }
-@media (max-width:767px){
+@media(max-width:767px){
   .burger{display:block}
   .top{padding:10px 12px}
   .wmain{padding:16px 14px 10px}
@@ -396,6 +396,10 @@ html.fr-framed #root{padding-bottom:0}
   .role{font-size:12px;line-height:1.7}
   .cmds{gap:9px;margin:16px 0 12px}
   .cmd{padding:13px 14px;font-size:12.5px}
+  /* two-line command cards: [01] on top, command under, arrow floats top-right */
+  .cmd{position:relative;flex-direction:column;align-items:flex-start;gap:3px}
+  .cmd .no{display:block;margin-right:0;font-size:11px;letter-spacing:.1em;color:var(--phos-dim2)}
+  .cmd .arr{position:absolute;top:14px;right:14px}
   .cmd .desc{display:none}
   .sync{font-size:10.5px;flex-wrap:wrap;gap:8px}
   .wmid{padding-top:10px}
