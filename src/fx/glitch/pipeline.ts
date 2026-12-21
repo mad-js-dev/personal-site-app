@@ -64,7 +64,10 @@ async function snapshotView(m: Mods, el: HTMLElement, scale: number): Promise<HT
  * Returns false when the caller must fall back to the CSS transition
  * (no WebGL, chunks missing, reduced motion, or a snapshot error).
  */
-export async function glitchSwap(swap: () => void): Promise<boolean> {
+export async function glitchSwap(
+  swap: () => void,
+  flavor?: { outMs: number; holdMs: number; inMs: number; seed?: number },
+): Promise<boolean> {
   if (reduced() || running) return false
   running = true
   let app: import('pixi.js').Application | null = null
@@ -110,10 +113,11 @@ export async function glitchSwap(swap: () => void): Promise<boolean> {
       document.body.appendChild(overlayCanvas)
     }
 
+    const f = flavor ?? { outMs: 150, holdMs: 60, inMs: 160 }
     const uniforms = new UniformGroup({
       uStrength: { value: 0, type: 'f32' },
       uTime: { value: 0, type: 'f32' },
-      uSeed: { value: Math.random(), type: 'f32' },
+      uSeed: { value: flavor?.seed ?? Math.random(), type: 'f32' },
     })
     const filter = new Filter({
       glProgram: GlProgram.from({ vertex: VERT, fragment: FRAG, name: 'route-glitch' }),
@@ -176,19 +180,19 @@ export async function glitchSwap(swap: () => void): Promise<boolean> {
       })
 
     // OUT — glitch up to peak
-    await runPhase(0, 1, 150)
+    await runPhase(0, 1, f.outMs)
 
-    // 3 — swap the router underneath at peak strength
+    // 3 — swap the view underneath at peak strength
     swap()
     fxGate.pend = 2
-    await new Promise((r) => setTimeout(r, 60)) // let React commit the incoming view
+    await new Promise((r) => setTimeout(r, f.holdMs)) // let React commit the incoming view
 
     // 4 — snapshot the incoming view, texture-swap, glitch back in
     const canvasIn = await snapshotView(m, rootEl, scale)
     if (!canvasIn) return false
     sprite.texture = Texture.from(canvasIn)
     sprite.scale.set(app.screen.width / canvasIn.width, app.screen.height / canvasIn.height)
-    await runPhase(1, 0, 160)
+    await runPhase(1, 0, f.inMs)
 
     return true
   } catch (err) {

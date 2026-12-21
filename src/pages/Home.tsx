@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Shell } from '../shell/Shell'
 import { useEnter } from '../fx/view'
+import { glitchSwap } from '../fx/glitch/pipeline'
+import { FLAVORS } from '../fx/glitch/flavors'
 
 type SectionId = 'intro' | 'blog' | 'portfolio' | 'cv' | 'contact'
 type SectionDef = {
@@ -74,6 +76,16 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
   const [view, setView] = useState<Exclude<SectionId, 'intro'> | 'intro'>(initialSection ?? 'intro')
   const active = view !== 'intro' ? SECTIONS[view] : null
 
+  /** View swap: glitch-out (per-section flavor) → commit → fade-in.
+   *  Falls back to an immediate CSS fade when WebGL is unavailable. */
+  const viewCur = useRef(view)
+  viewCur.current = view
+  const swapTo = async (next: Exclude<SectionId, 'intro'> | 'intro') => {
+    if (next === viewCur.current) return
+    const ok = await glitchSwap(() => setView(next), FLAVORS[next])
+    if (!ok) setView(next)
+  }
+
   const ref = useEnter<HTMLDivElement>((el, tl) => {
     tl.fromTo(el.querySelectorAll('.boot > div'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.3 }, 0)
       .fromTo(el.querySelector('.hero'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, 0.12)
@@ -81,71 +93,78 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
       .fromTo(el.querySelector('.sync'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5)
   })
 
-  const panelRef = useEnter<HTMLDivElement>(
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') void swapTo('intro')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const viewRef = useEnter<HTMLDivElement>(
     (el, tl) => {
-      tl.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35 })
-        .fromTo(el.querySelectorAll('.ex-row'), { opacity: 0, x: -10 }, { opacity: 1, x: 0, stagger: 0.06, duration: 0.3 }, 0.12)
+      tl.fromTo(el.querySelector('.hero, .viewhead'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35 })
+        .fromTo(el.querySelectorAll('.ex-row'), { opacity: 0, x: -8 }, { opacity: 1, x: 0, stagger: 0.055, duration: 0.3 }, 0.12)
     },
     [view],
   )
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setView('intro')
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
   return (
     <Shell>
       <main className="wmain" ref={ref}>
-        <div className="wtop">
-          <div className="hero">
-            <div className="big chroma">
-              $ whois — <span style={{ color: 'var(--bright)' }}>brais</span>
-              <span className="caret">▊</span>
-            </div>
-            <div className="role">
-              Software builder — games, systems, AI and web. One site where all of it lives:
-              CV in the center, portfolio around it, blog in public, contact for real.
-            </div>
-            {active && (
-              <div className="pathline mono">
-                <button
-                  className="backlink"
-                  onClick={() => setView('intro')}
-                  aria-label="back to intro"
-                >
-                  <span className="backarr">←</span> cd ~
-                </button>
-                <span className="dim"> · /{view}</span>
+        <div className="viewcol" key={view} ref={viewRef}>
+          <div className="wtop">
+            {view === 'intro' ? (
+              <div className="hero">
+                <div className="big chroma">
+                  $ whois — <span style={{ color: 'var(--bright)' }}>brais</span>
+                  <span className="caret">▊</span>
+                </div>
+                <div className="role">
+                  Software builder — games, systems, AI and web. One site where all of it lives:
+                  CV in the center, portfolio around it, blog in public, contact for real.
+                </div>
+              </div>
+            ) : (
+              <div className="viewhead">
+                <div className="big chroma">{SECTIONS[view].kicker}</div>
+                <div className="role">{SECTIONS[view].line}</div>
+                <div className="pathline mono">
+                  <button
+                    className="backlink"
+                    onClick={() => void swapTo('intro')}
+                    aria-label="back to intro"
+                  >
+                    <span className="backarr">←</span> cd ~
+                  </button>
+                  <span className="dim"> · /{view}</span>
+                </div>
               </div>
             )}
           </div>
-        </div>
 
-        <div className="wmid">
-          {active && (
-            <div className="expanel" ref={panelRef}>
-              <div className="win-head ex-head">
-                <span>{`~/${active.fn}`}</span>
-                <span className="acc">● ACTIVE</span>
-              </div>
-              <div className="ex-body">
-                <div className="ex-kicker">{active.kicker}</div>
-                <div className="ex-line">{active.line}</div>
-                <div className="ex-rows">
-                  {active.rows.map((r) => (
-                    <div className="ex-row" key={r.tag}>
-                      <span className="ex-tag">{r.tag}</span>
-                      <span className="ex-text">{r.text}</span>
-                    </div>
-                  ))}
+          <div className="wmid">
+            {view !== 'intro' && (
+              <div className="expanel">
+                <div className="win-head ex-head">
+                  <span>{`~/${SECTIONS[view].fn}`}</span>
+                  <span className="acc">● ACTIVE</span>
+                </div>
+                <div className="ex-body">
+                  <div className="ex-rows">
+                    {SECTIONS[view].rows.map((r) => (
+                      <div className="ex-row" key={r.tag}>
+                        <span className="ex-tag">{r.tag}</span>
+                        <span className="ex-text">{r.text}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="wdock">
@@ -156,7 +175,7 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
                 <button
                   className={'cmd' + (view === c.id ? ' active' : '')}
                   key={c.id}
-                  onClick={() => setView(view === c.id ? 'intro' : c.id)}
+                  onClick={() => void swapTo(view === c.id ? 'intro' : c.id)}
                 >
                   <span className="no">{c.no}</span>
                   <span className="fn">{c.fn}</span>
@@ -168,13 +187,17 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
             })}
           </div>
           <div className="sync">
-            {active ? active.sync : 'PORTFOLIO.SYNC '}
-            {!active && (
-              <span className="bar">
-                ████████<span className="off">██</span>
-              </span>
+            {active ? (
+              active.sync
+            ) : (
+              <>
+                PORTFOLIO.SYNC{' '}
+                <span className="bar">
+                  ████████<span className="off">██</span>
+                </span>{' '}
+                87% — pantry-app rev4 shipped · mmo-ai next
+              </>
             )}
-            {!active && ' 87% — pantry-app rev4 shipped · mmo-ai next'}
           </div>
         </div>
       </main>
