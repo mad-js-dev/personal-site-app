@@ -187,12 +187,21 @@ export async function glitchSwap(
     fxGate.pend = 2
     await new Promise((r) => setTimeout(r, f.holdMs)) // let React commit the incoming view
 
-    // 4 — snapshot the incoming view, texture-swap, glitch back in
-    const canvasIn = await snapshotView(m, rootEl, scale)
-    if (!canvasIn) return false
-    sprite.texture = Texture.from(canvasIn)
-    sprite.scale.set(app.screen.width / canvasIn.width, app.screen.height / canvasIn.height)
-    await runPhase(1, 0, f.inMs)
+    // 4 — IN: the glitch keeps running (gentle jitter) while the overlay
+    //     fades out, revealing the committed view underneath
+    const fadeEl = overlayCanvas as HTMLCanvasElement
+    const jT0 = performance.now()
+    const jitter = setInterval(() => {
+      if (!theApp.render) return
+      theUniforms.uniforms.uStrength = 0.82 + Math.random() * 0.18
+      theUniforms.uniforms.uTime = (performance.now() - jT0) / 1000
+      theApp.render()
+    }, 40)
+    fadeEl.style.transition = `opacity ${f.inMs}ms ease`
+    void document.body.offsetWidth // flush so the transition runs
+    fadeEl.style.opacity = '0'
+    await new Promise((r) => setTimeout(r, f.inMs))
+    clearInterval(jitter)
 
     return true
   } catch (err) {
