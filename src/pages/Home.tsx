@@ -103,7 +103,7 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
         <div className="wtop">
           <div className="hero">
             <div className="big chroma">
-              $ whois — <span style={{ color: 'var(--bright)' }}>brais</span>
+              $whois — <span style={{ color: 'var(--bright)' }}>brais</span>
               <span className="caret">▊</span>
             </div>
             <div className="role">
