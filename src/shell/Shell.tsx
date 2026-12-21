@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="ticker"><div className="strip">{TICKER}</div></div>
 
       <div className="statusbar">
-        <span>© 2026 BRAYSER BRYCE'R — ALL SYSTEMS NOMINAL</span>
+        <span>© 2026 BRAIS — ALL SYSTEMS NOMINAL</span>
         <div className="g">
           <a href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN</a>
           <a href="https://github.com" target="_blank" rel="noreferrer">GITHUB</a>
