@@ -58,12 +58,12 @@ a{color:inherit;text-decoration:none}
 @keyframes fl{50%{opacity:.035}}
 
 /* home ------------------------------------------------------------- */
-.wmain{flex:1;display:flex;flex-direction:column;max-width:1240px;width:100%;margin:0 auto;padding:30px 34px 18px}
+.wmain{flex:1;display:flex;flex-direction:column;max-width:1240px;width:100%;margin:0 auto;padding:18px 34px 18px}
 .boot{display:flex;gap:34px;font-size:12.5px;color:var(--dim);line-height:1.8}
 .boot .ok{color:var(--acc)}
 .boot .stamp{color:var(--phos-faint)}
 
-.hero{margin:20px 0 4px}
+.hero{margin:0 0 4px}
 .big{font-weight:800;letter-spacing:-.015em;line-height:1.02;color:var(--bright);font-size:clamp(38px,4.6vw,62px)}
 .chroma{text-shadow:-1.5px 0 rgba(255,60,80,.20),0 0 6px rgba(var(--acc-rgb),.6),1.5px 0 rgba(60,160,255,.20),0 0 20px rgba(var(--acc-rgb),.25)}
 .caret{color:var(--acc)}
