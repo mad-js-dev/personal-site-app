@@ -131,37 +131,6 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
               <div className="viewhead">
                 <div className="big chroma">{SECTIONS[view].kicker}</div>
                 <div className="role">{SECTIONS[view].line}</div>
-                <div className="pathline mono">
-                  <button
-                    className="backlink"
-                    onClick={() => void swapTo('intro')}
-                    aria-label="back to intro"
-                  >
-                    <span className="backarr">←</span> cd ~
-                  </button>
-                  <span className="dim"> · /{view}</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="wmid">
-            {view !== 'intro' && (
-              <div className="expanel">
-                <div className="win-head ex-head">
-                  <span>{`~/${SECTIONS[view].fn}`}</span>
-                  <span className="acc">● ACTIVE</span>
-                </div>
-                <div className="ex-body">
-                  <div className="ex-rows">
-                    {SECTIONS[view].rows.map((r) => (
-                      <div className="ex-row" key={r.tag}>
-                        <span className="ex-tag">{r.tag}</span>
-                        <span className="ex-text">{r.text}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             )}
           </div>
