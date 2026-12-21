@@ -2,15 +2,6 @@ import { useEffect, useState } from 'react'
 import { Shell } from '../shell/Shell'
 import { useEnter } from '../fx/view'
 
-const BOOT: Array<[string, string]> = [
-  ['00:00.01 [ OK ]', 'network.link'],
-  ['00:00.04 [ OK ]', 'portfolio.mount'],
-  ['00:00.08 [ OK ]', 'cv.compile'],
-  ['00:00.11 [ OK ]', 'blog.stream'],
-  ['00:00.14 [ OK ]', 'contact.listen'],
-  ['00:00.15 [ OK ]', 'all systems — READY'],
-]
-
 type SectionId = 'intro' | 'blog' | 'portfolio' | 'cv' | 'contact'
 type SectionDef = {
   no: string
@@ -110,14 +101,6 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
     <Shell>
       <main className="wmain" ref={ref}>
         <div className="wtop">
-          <div className="boot">
-            {BOOT.map(([stamp, msg]) => (
-              <div key={msg}>
-                <span className="stamp">{stamp}</span> <span className="ok">✓</span> {msg}
-              </div>
-            ))}
-          </div>
-
           <div className="hero">
             <div className="big chroma">
               $ whoami — <span style={{ color: 'var(--bright)' }}>BRAYSER BRYCE'R</span>
