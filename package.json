@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.14",
     "gsap": "^3.15.1",
     "modern-screenshot": "^4.7.0",
     "pixi.js": "^8.24.0",

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SectionContent, ArtifactItem, HoloKind } from '../content/home'
+import { buildIdentityPlate } from './holo/identityPlate'
 
 const HOLO_TITLES: Record<string, string> = {
+  identity: 'IDENTITY.SCAN — BRAIS',
   monolith: 'CORE.SLAB — BRAIS',
   strata: 'BLOG.STRATA — POST STACK',
   constellation: 'PORTFOLIO.CONSTELLATION — MAPPED PROJECTS',
@@ -128,7 +130,7 @@ export default function Holo({ content }: { content: SectionContent }) {
       const L = (geo: import('three').BufferGeometry, role: Role, opacity = 1) =>
         new THREE.LineSegments(new THREE.EdgesGeometry(geo),
           bind(new THREE.LineBasicMaterial({ transparent: true, opacity }), role))
-      const raw = (mat: import('three').LineBasicMaterial | import('three').PointsMaterial, role: Role) => {
+      const raw = (mat: import('three').LineBasicMaterial | import('three').PointsMaterial | import('three').MeshBasicMaterial, role: Role) => {
         void bind(mat, role)
         return mat
       }
@@ -141,11 +143,10 @@ export default function Holo({ content }: { content: SectionContent }) {
         return s
       }
 
-      const built = (await buildScene(
-        content.artifact.kind, content.artifact.items, THREE, { L, raw, hitProxy }, hitList, scene,
-      )) as { update?: (t: number) => void }
+      const built = (await dispatchScene(content.artifact.kind, content.artifact.items, THREE, { L, raw, hitProxy }, hitList, scene)) as { update?: (t: number) => void }
       void built
       const camPos: Record<HoloKind, [number, number, number]> = {
+        identity: [0, .1, 3.9],
         monolith: [9, 6, 13],
         strata: [11.5, 9, 11.5],
         constellation: [9, 6.4, 11.5],
@@ -154,6 +155,7 @@ export default function Holo({ content }: { content: SectionContent }) {
       }
       cam.position.set(...camPos[content.artifact.kind])
       const targets: Record<HoloKind, [number, number, number]> = {
+        identity: [0, .2, 0],
         monolith: [0, 0.4, 0],
         strata: [0, 1.4, 0],
         constellation: [0, 0.4, 0],
@@ -202,6 +204,22 @@ export default function Holo({ content }: { content: SectionContent }) {
       {!ready && <span className="holo-ignition">CALIBRATING…</span>}
     </div>
   )
+}
+
+async function dispatchScene(
+  kind: HoloKind,
+  items: ArtifactItem[],
+  THREE: typeof import('three'),
+  H: {
+    L: (geo: import('three').BufferGeometry, role: Role, opacity?: number) => import('three').Object3D
+    raw: (mat: import('three').LineBasicMaterial | import('three').PointsMaterial | import('three').MeshBasicMaterial, role: Role) => import('three').Material
+    hitProxy: (at: [number, number, number], r: number) => import('three').Mesh
+  },
+  hitList: Array<{ mesh: import('three').Mesh; item: ArtifactItem }>,
+  scene: import('three').Scene,
+): Promise<unknown> {
+  if (kind === 'identity') return buildIdentityPlate(items as never, THREE, H as never, hitList, scene)
+  return buildScene(kind, items, THREE, H as { L: (geo: import('three').BufferGeometry, role: Role, opacity?: number) => import('three').Object3D; raw: (mat: import('three').LineBasicMaterial | import('three').PointsMaterial, role: Role) => import('three').Material; hitProxy: (at: [number, number, number], r: number) => import('three').Mesh }, hitList, scene)
 }
 
 /* scene builders — every node comes from the content model's items ------- */

@@ -52,7 +52,7 @@ export type SectionContent = {
   }
 }
 
-export type HoloKind = 'monolith' | 'strata' | 'constellation' | 'dossier' | 'relay'
+export type HoloKind = 'identity' | 'monolith' | 'strata' | 'constellation' | 'dossier' | 'relay'
 
 /* -------------------- avatar narration (P0: frozen spec) ------------------
    The digital avatar narrates the ORIGINAL home copy — no special script,
@@ -76,7 +76,7 @@ export const INTRO: SectionContent = {
     'under it flips day and night. Language pick ships with the backend stage; the glass ' + 
     'is ready to talk more tongues.',
   artifact: {
-    kind: 'monolith',
+    kind: 'identity',
     items: [
       { label: 'brais', shape: 'glyph', meta: 'senior FE · vue/ts · atomic design', bright: true },
       { label: 'design systems · SPAs · kiosks · ERP', shape: 'ruled-line', meta: 'enterprise' },
