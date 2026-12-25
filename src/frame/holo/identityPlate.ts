@@ -20,7 +20,7 @@ function buildEdgePortrait(img: HTMLImageElement): HTMLCanvasElement {
   const c = document.createElement('canvas')
   c.width = CW; c.height = CH
   const x2 = c.getContext('2d')!
-  const sx = 832 * .10, sy = 1248 * .02, sw = 832 * .76, sh = 1248 * .42
+  const sx = 832 * .17, sy = 1248 * .005, sw = 832 * .60, sh = 1248 * .58
   x2.drawImage(img, sx, sy, sw, sh, 0, 0, CW, CH)
   const src = x2.getImageData(0, 0, CW, CH)
   const N = CW * CH
@@ -174,7 +174,7 @@ export async function buildIdentityPlate(
   },
   hitList: Array<{ mesh: import('three').Mesh; item: ArtifactItem }>,
   scene: import('three').Scene,
-): Promise<{ update: (t: number) => void }> {
+): Promise<{}> {
   const { raw } = H
   const img = await loadImage(IDENTITY_PHOTO_URL)
   const edgeCanvas = buildEdgePortrait(img)
