@@ -67,7 +67,7 @@ a{color:inherit;text-decoration:none}
 .big{font-weight:800;letter-spacing:.8px;line-height:1.02;color:var(--bright);font-size:clamp(32px,3.8vw,52px)}
 .chroma{text-shadow:-1.5px 0 rgba(255,60,80,.20),0 0 6px rgba(var(--acc-rgb),.6),1.5px 0 rgba(60,160,255,.20),0 0 20px rgba(var(--acc-rgb),.25)}
 .caret{color:var(--acc)}
-.role{margin-top:8px;color:var(--dim);font-size:13.5px;max-width:45%;line-height:1.75}
+.role{margin-top:8px;color:var(--dim);font-size:13.5px;max-width:65%;line-height:1.75}
 .viewcol{flex:1;display:flex;flex-direction:column;min-height:0}
 .viewgrid{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-rows:minmax(0,1fr);gap:26px;min-height:0;padding-top:6px}
 .wmain.tight .big{font-size:clamp(22px,2.4vw,30px)}
