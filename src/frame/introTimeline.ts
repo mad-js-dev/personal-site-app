@@ -100,12 +100,10 @@ export function playIntroTimeline(opts: {
 
   // ── 3.9 — content stagger (text, then the photo power-on)
   {
-    const wave: HTMLElement[] = []
-    if (purposeEl) wave.push(purposeEl)
-    if (teaserEl) wave.push(teaserEl)
-    tl.fromTo(wave, { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.2, duration: 0.3 }, 3.9)
-    if (holoEl) tl.fromTo(holoEl, { opacity: 0.12 }, { opacity: 1, duration: 0.45 }, 4.1)
-    if (syncEl) tl.fromTo(syncEl, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 4.45)
+    if (purposeEl) tl.fromTo(purposeEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 }, 3.9)
+    if (teaserEl) tl.fromTo(teaserEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3 }, 4.25)
+    if (holoEl) tl.fromTo(holoEl, { opacity: 0.12 }, { opacity: 1, duration: 0.45 }, 4.6)
+    if (syncEl) tl.fromTo(syncEl, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 5.15)
   }
 
   // ── 4.7 — buttons one-by-one on the FIRST visit, plain reveal afterwards
@@ -113,7 +111,7 @@ export function playIntroTimeline(opts: {
     firstVisitDone()
       ? { opacity: 1, y: 0, stagger: 0.0, duration: 0.2 }
       : { opacity: 1, y: 0, stagger: 0.12, duration: 0.25 },
-    4.7)
+    5.6)
     .call(() => sessionStorage.setItem(CEREMONY_KEY, '1'))
 
   return tl
