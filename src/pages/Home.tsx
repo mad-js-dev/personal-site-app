@@ -4,16 +4,9 @@ import { Shell } from '../shell/Shell'
 import { useEnter } from '../fx/view'
 import { glitchSwap } from '../fx/glitch/pipeline'
 import { FLAVORS } from '../fx/glitch/flavors'
+import { INTRO, HOME_SECTIONS, type SectionContent } from '../content/home'
 
 type SectionId = 'intro' | 'blog' | 'portfolio' | 'cv' | 'contact'
-type SectionDef = {
-  no: string
-  fn: string
-  kicker: string
-  line: string
-  rows: Array<{ tag: string; text: string }>
-  sync: string
-}
 
 const COMMANDS: Array<{ id: Exclude<SectionId, 'intro'>; no: string; fn: string; desc: string }> = [
   { id: 'blog', no: '01', fn: 'blog.open()', desc: 'devlog + articles — in public' },
@@ -22,60 +15,14 @@ const COMMANDS: Array<{ id: Exclude<SectionId, 'intro'>; no: string; fn: string;
   { id: 'contact', no: '04', fn: 'mail --compose', desc: 'direct line' },
 ]
 
-const SECTIONS: Record<string, SectionDef> = {
-  blog: {
-    no: '01',
-    fn: 'blog.open()',
-    kicker: 'THE BLOG',
-    line: 'Write in public, twice over: a devlog for the builds and LinkedIn-targeted articles for the network.',
-    rows: [
-      { tag: 'DEVLOG', text: 'mmo-ai · pantry-app · kanban-panel · storybook — progress logs' },
-      { tag: 'ARTICLE', text: 'use cases + deep dives, hooked for LinkedIn' },
-      { tag: 'MILESTONE', text: 'every portfolio push gets its post' },
-    ],
-    sync: 'BLOG.SYNC ███░░░ drafting — "goldschmidt 101"',
-  },
-  portfolio: {
-    no: '02',
-    fn: 'portfolio.ls()',
-    kicker: 'THE PORTFOLIO',
-    line: 'Selected projects, case by case — what shipped and why.',
-    rows: [
-      { tag: 'MMO-AI', text: 'contour-curve worlds · Godot · in progress' },
-      { tag: 'PANTRY-APP', text: 'shipped rev4 — react' },
-      { tag: 'KANBAN-PANEL', text: 'board core · react' },
-    ],
-    sync: 'PORTFOLIO.SYNC ████████░░ 87% — pantry-app rev4 shipped',
-  },
-  cv: {
-    no: '03',
-    fn: 'cat cv.pdf',
-    kicker: 'THE CENTERPIECE',
-    line: 'One page that carries everything — read it like a site, take it as a PDF.',
-    rows: [
-      { tag: 'READ', text: 'the digital experience, right here' },
-      { tag: 'TAKE', text: 'print-ready export (ships with PG-4)' },
-      { tag: 'PROOF', text: 'blog + portfolio are the living annex' },
-    ],
-    sync: 'CV.SYNC ██████████ 100% — compiled, ready to view',
-  },
-  contact: {
-    no: '04',
-    fn: 'mail --compose',
-    kicker: 'THE DIRECT LINE',
-    line: 'One form, no friction. Discussion happens on LinkedIn — the door stays open here.',
-    rows: [
-      { tag: 'FORM', text: 'name, mail, message — straight to him' },
-      { tag: 'MAIL', text: 'the address, always' },
-      { tag: 'SOCIAL', text: 'linkedin · github · x' },
-    ],
-    sync: 'MAIL.SYNC listening — ready for a message',
-  },
+/** content for the active subview, straight from src/content/home.ts */
+function contentFor(view: Exclude<SectionId, 'intro'> | 'intro'): SectionContent {
+  return view === 'intro' ? INTRO : HOME_SECTIONS[view]
 }
 
 export default function Home({ initialSection }: { initialSection?: Exclude<SectionId, 'intro'> }) {
   const [view, setView] = useState<Exclude<SectionId, 'intro'> | 'intro'>(initialSection ?? 'intro')
-  const active = view !== 'intro' ? SECTIONS[view] : null
+  const content = contentFor(view)
 
   /** View swap: glitch-out (per-section flavor) → commit → fade-in.
    *  Falls back to an immediate CSS fade when WebGL is unavailable. */
@@ -137,23 +84,29 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
             <div className="viewtext">
               {view === 'intro' ? (
                 <div className="hero">
-                  <div className="big chroma">
-                    $ whois — <span style={{ color: 'var(--bright)' }}>brais</span>
-                    <span className="caret">▊</span>
-                  </div>
-                  <div className="role">
-                    Software builder — games, systems, AI and web. One site where all of it lives:
-                    CV in the center, portfolio around it, blog in public, contact for real.
-                  </div>
+                  <div className="big chroma">{content.kicker}</div>
+                  <div className="role">{content.description}</div>
+                  <button
+                    className="cta-link mono"
+                    onClick={() => { window.location.hash = content.cta.url.replace(/^#/, '') }}
+                  >
+                    <span className="cta-cmd">$ </span>{content.cta.label} <span className="cta-arr">↗</span>
+                  </button>
                 </div>
               ) : (
                 <div className="viewhead">
-                  <div className="big chroma">{SECTIONS[view].kicker}</div>
-                  <div className="role">{SECTIONS[view].line}</div>
+                  <div className="big chroma">{content.kicker}</div>
+                  <div className="role">{content.description}</div>
+                  <button
+                    className="cta-link mono"
+                    onClick={() => { window.location.hash = content.cta.url.replace(/^#/, '') }}
+                  >
+                    <span className="cta-cmd">$ </span>{content.cta.label} <span className="cta-arr">↗</span>
+                  </button>
                 </div>
               )}
             </div>
-            <Holo view={view} />
+            <Holo content={content} />
           </div>
         </div>
 
@@ -177,9 +130,7 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
             })}
           </div>
           <div className="sync">
-            {active ? (
-              active.sync
-            ) : (
+            {view === 'intro' ? (
               <>
                 PORTFOLIO.SYNC{' '}
                 <span className="bar">
@@ -187,7 +138,7 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
                 </span>{' '}
                 87% — pantry-app rev4 shipped · mmo-ai next
               </>
-            )}
+            ) : content.artifact.sync}
           </div>
         </div>
       </main>

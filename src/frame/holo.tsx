@@ -1,29 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-
-export type HoloKind = 'monolith' | 'strata' | 'terrain' | 'dossier' | 'beacon'
-
-const KINDS: Record<string, HoloKind> = {
-  intro: 'monolith',
-  blog: 'strata',
-  portfolio: 'terrain',
-  cv: 'dossier',
-  contact: 'beacon',
-}
+import type { SectionContent, ArtifactItem, HoloKind } from '../content/home'
 
 const HOLO_TITLES: Record<string, string> = {
   monolith: 'CORE.SLAB — BRAIS',
-  strata: 'BLOG.STRATA — LOG STACK',
-  terrain: '▮ MMO-AI — CONTOUR WORLD',
+  strata: 'BLOG.STRATA — POST STACK',
+  constellation: 'PORTFOLIO.CONSTELLATION — MAPPED PROJECTS',
   dossier: 'CV.OPENING — DOSSIER',
-  beacon: 'MAIL.LISTEN — BEACON',
+  relay: 'MAIL.RELAY — OPEN CHANNELS',
+}
+
+export function holoHead(content: SectionContent): string {
+  return HOLO_TITLES[content.artifact.kind] ?? content.artifact.kind.toUpperCase()
 }
 
 type Role = 'phos' | 'acc' | 'dim'
 type Palette = Record<Role, number> & { bg: string }
 
-/** Reads the live theme tokens and lifts the line-work into the emissive
- *  range (the glass is a self-luminous CRT — dark ink from light frames
- *  gets hue-preserving whitening until it glows). */
 function paletteFrom(root: HTMLElement): Palette {
   const css = getComputedStyle(root)
   const parse = (v: string): [number, number, number] => {
@@ -37,7 +29,6 @@ function paletteFrom(root: HTMLElement): Palette {
     const c = parse(v)
     const l = lum(c)
     if (l >= target || l <= 0) return (c[0] << 16) | (c[1] << 8) | c[2]
-    // scale toward white preserving hue
     const k = target / l
     const mix = (ch: number) => Math.min(255, Math.round(ch * k + 255 * (1 - k) * 0.25))
     return (mix(c[0]) << 16) | (mix(c[1]) << 8) | mix(c[2])
@@ -50,21 +41,20 @@ function paletteFrom(root: HTMLElement): Palette {
   }
 }
 
-/** The holographic artifact — the machine's glass reading of a section.
- *  Lazy three.js, drag-orbit + wheel-zoom, idle spin. Colors LIVE in the
- *  theme: every material is role-tagged and repaints when the knob turns
- *  or the light/dark switch flips. */
-export default function Holo({ view }: { view: string }) {
-  const kind = KINDS[view] ?? 'monolith'
+/** The holographic artifact — generated FROM the section's content items
+ *  (src/content/home.ts). Hover any node for its caption. Colors live in
+ *  the theme: role-tagged materials repaint when the knob turns. */
+export default function Holo({ content }: { content: SectionContent }) {
   const hostRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const [caption, setCaption] = useState<{ label: string; meta?: string } | null>(null)
 
   useEffect(() => {
     let dead = false
     let raf = 0
     let mo: MutationObserver | undefined
     setReady(false)
+    setCaption(null)
     const host = hostRef.current
     if (!host) return
 
@@ -83,17 +73,15 @@ export default function Holo({ view }: { view: string }) {
         return m
       }
       const scene = new THREE.Scene()
-      const cam = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.1, 400)
+      scene.background = new THREE.Color(palette.bg)
+      const cam = new THREE.PerspectiveCamera(46, 1, 0.1, 400)
       const ren = new THREE.WebGLRenderer({ antialias: true, alpha: false })
       ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
-      ren.setSize(host.clientWidth, host.clientHeight)
+      ren.setSize(host.clientWidth || 400, host.clientHeight || 300)
       host.appendChild(ren.domElement)
-      scene.background = new THREE.Color(palette.bg)
 
       const repaint = () => {
         palette = paletteFrom(root)
-        const panel = panelRef.current
-        if (panel) palette.bg = getComputedStyle(panel).backgroundColor || palette.bg
         for (const { m, role } of reg) {
           ;(m as import('three').LineBasicMaterial).color?.setHex?.(palette[role])
         }
@@ -105,8 +93,7 @@ export default function Holo({ view }: { view: string }) {
       ctl.enableDamping = true
       ctl.dampingFactor = 0.08
       ctl.enablePan = false
-      const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ctl.autoRotate = !prefersStill
+      ctl.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ctl.autoRotateSpeed = 0.9
       ctl.maxPolarAngle = Math.PI * 0.52
       ren.domElement.addEventListener('webglcontextlost', (e) => {
@@ -114,25 +101,70 @@ export default function Holo({ view }: { view: string }) {
         setReady(false)
       }, { once: true })
 
-      // follow the theme knob + light/dark switch live
       mo = new MutationObserver(() => repaint())
       mo.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] })
 
-      type Built = { update?: (t: number) => void }
-      const built: Built = (await buildScene(kind, scene, THREE, {
-        line: (geo, role, opacity = 1) =>
-          new THREE.LineSegments(new THREE.EdgesGeometry(geo),
-            bind(new THREE.LineBasicMaterial({ transparent: true, opacity }), role)),
-        raw: (mat, role) => { void bind(mat, role); return mat },
-      })) as Built
-      cam.position.set(...cameraFor(kind))
-      if (kind === 'strata') ctl.target.set(0, 1.4, 0)
-      else if (kind === 'terrain') ctl.target.set(0, 2, 0)
-      else if (kind === 'beacon') ctl.target.set(0, 1.6, 0)
+      const hitList: Array<{ mesh: import('three').Mesh; item: ArtifactItem }> = []
+      const ray = new THREE.Raycaster()
+      const pointer = new THREE.Vector2()
+      let lastLabel: string | null = null
+      const onMove = (e: PointerEvent) => {
+        const r = ren.domElement.getBoundingClientRect()
+        if (!r.width) return
+        pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+        ray.setFromCamera(pointer, cam)
+        const hits = ray.intersectObjects(hitList.map(h => h.mesh), false)
+        const hit = hits.length ? hitList.find(h => h.mesh === hits[0].object)?.item ?? null : null
+        const label = hit ? hit.label : null
+        if (label !== lastLabel) {
+          lastLabel = label
+          setCaption(hit ? { label: hit.label, meta: hit.meta } : null)
+        }
+        ren.domElement.style.cursor = hit ? 'pointer' : 'grab'
+      }
+      ren.domElement.addEventListener('pointermove', onMove)
+      ren.domElement.addEventListener('pointerleave', () => setCaption(null))
+
+      const L = (geo: import('three').BufferGeometry, role: Role, opacity = 1) =>
+        new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+          bind(new THREE.LineBasicMaterial({ transparent: true, opacity }), role))
+      const raw = (mat: import('three').LineBasicMaterial | import('three').PointsMaterial, role: Role) => {
+        void bind(mat, role)
+        return mat
+      }
+      const hitProxy = (at: [number, number, number], r: number) => {
+        const s = new THREE.Mesh(
+          new THREE.SphereGeometry(r, 8, 6),
+          bind(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.003 }), 'dim'),
+        )
+        s.position.set(...at)
+        return s
+      }
+
+      const built = (await buildScene(
+        content.artifact.kind, content.artifact.items, THREE, { L, raw, hitProxy }, hitList, scene,
+      )) as { update?: (t: number) => void }
+      void built
+      const camPos: Record<HoloKind, [number, number, number]> = {
+        monolith: [9, 6, 13],
+        strata: [11.5, 9, 11.5],
+        constellation: [9, 6.4, 11.5],
+        dossier: [7.5, 6.2, 12.5],
+        relay: [10, 5.6, 11.5],
+      }
+      cam.position.set(...camPos[content.artifact.kind])
+      const targets: Record<HoloKind, [number, number, number]> = {
+        monolith: [0, 0.4, 0],
+        strata: [0, 1.4, 0],
+        constellation: [0, 0.4, 0],
+        dossier: [0, 0, 0],
+        relay: [0, 1.2, 0],
+      }
+      ctl.target.set(...targets[content.artifact.kind])
 
       const ro = new ResizeObserver(() => {
         if (!host.clientWidth || !host.clientHeight) return
-        cam.aspect = (host.clientWidth || 1) / (host.clientHeight || 1)
+        cam.aspect = Math.max(0.1, host.clientWidth / Math.max(1, host.clientHeight))
         cam.updateProjectionMatrix()
         ren.setSize(host.clientWidth, host.clientHeight)
       })
@@ -155,40 +187,40 @@ export default function Holo({ view }: { view: string }) {
       mo?.disconnect()
       while (host.firstChild) host.removeChild(host.firstChild)
     }
-  }, [kind])
+  }, [content])
 
   return (
     <div className={'holo' + (ready ? ' on' : '')} aria-hidden="true">
-      <div className="holo-head">{HOLO_TITLES[kind]}</div>
-      <div className="holo-glass" ref={panelRef}>
+      <div className="holo-head">{holoHead(content)}</div>
+      <div className="holo-glass">
         <div ref={hostRef} className="holo-stage" />
       </div>
-      <span className="holo-hint">DRAG ORBIT · WHEEL ZOOM</span>
+      <span className={'holo-caption' + (caption ? ' show' : '')}>
+        {caption ? `▮ ${caption.label}${caption.meta ? ' — ' + caption.meta : ''}` : ' '}
+      </span>
+      <span className="holo-hint">DRAG ORBIT · WHEEL ZOOM · HOVER INFO</span>
       {!ready && <span className="holo-ignition">CALIBRATING…</span>}
     </div>
   )
 }
 
-function cameraFor(kind: string): [number, number, number] {
-  switch (kind) {
-    case 'monolith': return [9, 6, 13]
-    case 'strata': return [11.5, 9, 11.5]
-    case 'terrain': return [34, 22, 34]
-    case 'dossier': return [7.5, 6.2, 12.5]
-    default: return [10, 7, 12]
-  }
-}
+/* scene builders — every node comes from the content model's items ------- */
 
 async function buildScene(
-  kind: string,
-  scene: import('three').Scene,
+  kind: HoloKind,
+  items: ArtifactItem[],
   THREE: typeof import('three'),
-  P: {
-    line: (geo: import('three').BufferGeometry, role: 'phos' | 'acc' | 'dim', opacity?: number) => import('three').Object3D
-    raw: (mat: import('three').LineBasicMaterial | import('three').PointsMaterial, role: 'phos' | 'acc' | 'dim') => import('three').Material
+  H: {
+    L: (geo: import('three').BufferGeometry, role: Role, opacity?: number) => import('three').Object3D
+    raw: (mat: import('three').LineBasicMaterial | import('three').PointsMaterial, role: Role) => import('three').Material
+    hitProxy: (at: [number, number, number], r: number) => import('three').Mesh
   },
+  hitList: Array<{ mesh: import('three').Mesh; item: ArtifactItem }>,
+  scene: import('three').Scene,
 ): Promise<unknown> {
-  const L = P.line
+  const { L, raw, hitProxy } = H
+  const add = (o: import('three').Object3D) => { scene.add(o); return o }
+  const pick = (i: number): ArtifactItem => items[i % items.length]
 
   if (kind === 'monolith') {
     const g = new THREE.Group()
@@ -196,113 +228,163 @@ async function buildScene(
     const carve = L(new THREE.BoxGeometry(1.4, 5, 0.05), 'acc', 0.8)
     carve.position.x = 0.35
     g.add(carve)
+    const glyphProxy = hitProxy([0.35, 0.4, 0], 2.7)
+    g.add(glyphProxy)
+    hitList.push({ mesh: glyphProxy, item: pick(0) })
+    items.slice(1).forEach((it, i) => {
+      const y = 1.8 - i * 1.4
+      const plate = L(new THREE.PlaneGeometry(3.2, 0.75), 'dim', 0.5)
+      plate.position.set(-4.6, y, 0.4)
+      g.add(plate)
+      const p = hitProxy([-4.6, y, 0.4], 1.15)
+      g.add(p)
+      hitList.push({ mesh: p, item: it })
+    })
     const base = L(new THREE.BoxGeometry(7.4, 0.5, 4.6), 'dim', 0.9)
     base.position.y = -3.9
     g.add(base)
     const ring = L(new THREE.TorusGeometry(6.4, 0.012, 4, 90), 'dim', 0.7)
     ring.rotation.x = Math.PI / 2.15
     g.add(ring)
-    scene.add(g)
+    add(g)
     return {}
   }
 
   if (kind === 'strata') {
-    const posts = [
-      [5.6, 3.4, -3.0], [4.9, 3.0, -0.9], [4.2, 2.7, 1.2], [3.4, 2.4, 3.3], [2.5, 2.0, 5.5],
-    ] as const
-    posts.forEach(([w, d, y], i) => {
-      const bright = i === posts.length - 1
-      const slab = L(new THREE.BoxGeometry(w, 0.55, d), bright ? 'acc' : i % 2 ? 'phos' : 'dim', bright ? 0.95 : 0.55)
+    const n = Math.max(items.length, 1)
+    items.forEach((it, i) => {
+      const fromTop = n - 1 - i
+      const y = -3.0 + fromTop * 2.1
+      const slab = L(
+        new THREE.BoxGeometry(5.4 - fromTop * 0.5, 0.55, 3.4 - fromTop * 0.28),
+        it.bright ? 'acc' : i % 2 ? 'phos' : 'dim', it.bright ? 0.95 : 0.55)
       slab.position.y = y
-      scene.add(slab)
-      const fill = L(new THREE.PlaneGeometry(w, d), 'dim', 0.22)
-      fill.rotation.x = -Math.PI / 2
-      fill.position.y = y + 0.28
-      scene.add(fill)
+      add(slab)
+      const proxy = hitProxy([0, y, 0], 1.9)
+      add(proxy)
+      hitList.push({ mesh: proxy, item: it })
     })
-    const thread = L(new THREE.BoxGeometry(0.02, 9.6, 0.02), 'acc', 0.6)
-    thread.position.y = 1.3
-    scene.add(thread)
+    const thread = L(new THREE.BoxGeometry(0.02, 2.1 * n, 0.02), 'acc', 0.6)
+    thread.position.y = (2.1 * n) / 2 - 3.2
+    add(thread)
     return {}
   }
 
-  if (kind === 'terrain') {
-    const G = 64
-    const geo = new THREE.PlaneGeometry(G, G, G, G)
-    const p = geo.attributes.position
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i); const y = p.getY(i)
-      const h1 = 3.4 * Math.sin(x * 0.22) * Math.cos(y * 0.18)
-      const h2 = 1.9 * Math.sin((x + y) * 0.31)
-      const ridge = Math.max(0, 6 - Math.abs(Math.hypot(x - 8, y + 6) - 9) * 0.8)
-      p.setZ(i, h1 + h2 + ridge)
+  if (kind === 'constellation') {
+    const anchors: Array<[number, number, number]> = [
+      [4.4, 1.6, -1.4], [-3.6, 2.4, 1.2], [1.4, -1.8, 2.6], [-1.4, 3.4, -2.2],
+    ]
+    items.forEach((it, i) => {
+      const at = anchors[i % anchors.length]
+      const node = new THREE.Group()
+      node.position.set(...at)
+      if (it.shape === 'terrain') {
+        const G = 18
+        const geo = new THREE.PlaneGeometry(4.4, 4.4, G, G)
+        const p = geo.attributes.position
+        for (let k = 0; k < p.count; k++) {
+          const x = p.getX(k); const y = p.getY(k)
+          p.setZ(k, 1.1 * Math.sin(x * 0.5) * Math.cos(y * 0.4) + 0.6 * Math.sin(x + y))
+        }
+        const w = new THREE.LineSegments(new THREE.WireframeGeometry(geo),
+          raw(new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }), 'phos'))
+        w.rotation.x = -Math.PI / 2
+        node.add(w)
+      } else if (it.shape === 'crate') {
+        node.add(L(new THREE.BoxGeometry(2.6, 1.7, 1.9), it.bright ? 'acc' : 'phos', 0.75))
+        const lid = L(new THREE.PlaneGeometry(2.62, 1.92), 'dim', 0.3)
+        lid.rotation.x = -Math.PI / 2
+        lid.position.y = 0.86
+        node.add(lid)
+      } else if (it.shape === 'grid') {
+        for (let col = 0; col < 4; col++) {
+          const c = L(new THREE.PlaneGeometry(0.8, 2.2), 'phos', 0.4)
+          c.rotation.x = -Math.PI / 2
+          c.position.set(-1.35 + col * 0.9, 0, 0)
+          node.add(c)
+        }
+      } else if (it.shape === 'page') {
+        const pg = L(new THREE.PlaneGeometry(1.9, 2.7), 'phos', 0.7)
+        pg.rotation.y = 0.24
+        node.add(pg)
+      }
+      const proxy = hitProxy([0, 0, 0], 2.2)
+      node.add(proxy)
+      hitList.push({ mesh: proxy, item: it })
+      add(node)
+    })
+    for (let i = 0; i + 1 < anchors.length; i++) {
+      add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(
+          [new THREE.Vector3(...anchors[i]), new THREE.Vector3(...anchors[i + 1])]),
+        raw(new THREE.LineBasicMaterial({ transparent: true, opacity: 0.28 }), 'dim')))
     }
-    const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo),
-      P.raw(new THREE.LineBasicMaterial({ transparent: true, opacity: 0.42 }), 'phos'))
-    wire.rotation.x = -Math.PI / 2
-    scene.add(wire)
-    for (const lv of [-2, 0, 2, 4, 6]) {
-      const pl = L(new THREE.PlaneGeometry(G * 1.02, G * 1.02), 'acc', 0.13)
-      pl.rotation.x = -Math.PI / 2
-      pl.position.y = lv
-      scene.add(pl)
-    }
-    const mk = new THREE.BufferGeometry()
-    mk.setAttribute('position', new THREE.Float32BufferAttribute([8, 6, -6.6, -8, 3.4, 8], 3))
-    scene.add(new THREE.Points(mk, P.raw(new THREE.PointsMaterial({ size: 3.4, sizeAttenuation: false }), 'acc')))
     return {}
   }
 
   if (kind === 'dossier') {
     const doc = new THREE.Group()
     doc.add(L(new THREE.PlaneGeometry(7.6, 10.4), 'phos', 0.8))
-    const ws = [0.78, 0.6, 0.82, 0.7, 0.5, 0.8, 0.64, 0.72, 0.42]
-    for (let i = 0; i < 9; i++) {
+    items.forEach((it, i) => {
       const y = 3.4 - i * 1.05
-      const rl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(
-        [new THREE.Vector3(-3, y, 0), new THREE.Vector3(-3 + 6 * ws[i], y, 0)]),
-        P.raw(new THREE.LineBasicMaterial({ transparent: true, opacity: 0.6 }), 'dim'))
-      doc.add(rl)
-    }
-    const ttl = new THREE.Line(new THREE.BufferGeometry().setFromPoints(
-      [new THREE.Vector3(-3, 4.4, 0), new THREE.Vector3(3, 4.4, 0)]),
-      P.raw(new THREE.LineBasicMaterial(), 'acc'))
-    doc.add(ttl)
+      const w = it.bright ? 0.42 : [0.82, 0.66, 0.78, 0.56][i % 4]
+      doc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(
+        [new THREE.Vector3(-3, y, 0), new THREE.Vector3(-3 + 6 * w, y, 0)]),
+        raw(new THREE.LineBasicMaterial({ transparent: true, opacity: it.bright ? 0.85 : 0.6 }), it.bright ? 'acc' : 'dim')))
+      const proxy = hitProxy([-3 + 3 * w, y, 0.05], 0.8)
+      doc.add(proxy)
+      hitList.push({ mesh: proxy, item: it })
+    })
     const stamp = L(new THREE.PlaneGeometry(2.6, 1.1), 'acc', 0.7)
-    stamp.position.set(2, 1, 0.05)
+    stamp.position.set(2, 1.35, 0.05)
     stamp.rotation.z = -0.13
     doc.add(stamp)
     doc.rotation.x = -0.12
     doc.rotation.y = 0.18
-    scene.add(doc)
+    add(doc)
     return {}
   }
 
-  // beacon
-  scene.add(L(new THREE.SphereGeometry(3.1, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), 'phos', 0.5))
-  scene.add(L(new THREE.BoxGeometry(0.09, 5.6, 0.09), 'acc'))
-  const rings: import('three').Object3D[] = []
-  for (let i = 0; i < 4; i++) {
-    const r = L(new THREE.TorusGeometry(3.2, 0.012, 3, 72), 'acc', 0.1 + i * 0.18)
+  // relay — one orbiting envelope per channel around the drop box
+  const drop = L(new THREE.BoxGeometry(2.2, 1.5, 2.2), 'phos', 0.85)
+  drop.position.y = 0.4
+  add(drop)
+  const dropProxy = hitProxy([0, 0.4, 0], 1.9)
+  add(dropProxy)
+  hitList.push({ mesh: dropProxy, item: pick(0) })
+  const orbiters: Array<{ o: import('three').Object3D; r: number; y: number; ang: number; sp: number }> = []
+  items.forEach((it, i) => {
+    if (i === 0) return
+    const holder = new THREE.Group()
+    holder.add(L(new THREE.BoxGeometry(1.15, 0.85, 0.12), it.bright ? 'acc' : 'phos', 0.75))
+    const flap = L(new THREE.BoxGeometry(1.17, 0.05, 0.14), 'acc', 0.9)
+    flap.position.y = 0.3
+    holder.add(flap)
+    const proxy = hitProxy([0, 0, 0], 0.95)
+    holder.add(proxy)
+    hitList.push({ mesh: proxy, item: it })
+    orbiters.push({ o: holder, r: 4.6, y: 2.4 + (i % 2) * 0.9, ang: (i / items.length) * Math.PI * 2, sp: 0.24 + i * 0.045 })
+    add(holder)
+  })
+  const rings: Array<{ o: import('three').Object3D; phase: number }> = []
+  for (let i = 0; i < 3; i++) {
+    const r = L(new THREE.TorusGeometry(3.4, 0.01, 3, 72), 'acc', 0.16)
     r.rotation.x = Math.PI / 2
-    r.position.y = 0.06
-    r.userData.phase = i * 1.4
-    rings.push(r)
-    scene.add(r)
-  }
-  for (const rr of [1.4, 2.2]) {
-    const arc = L(new THREE.TorusGeometry(rr, 0.01, 3, 60, Math.PI), 'dim', 0.75)
-    arc.rotation.x = Math.PI / 2
-    arc.position.y = rr * 0.35
-    scene.add(arc)
+    r.position.y = 0.1
+    rings.push({ o: r, phase: i * 1.45 })
+    add(r)
   }
   return {
     update: (t: number) => {
-      for (const r of rings) {
-        const p = ((t * 0.34 + r.userData.phase) % 1) as number
-        r.scale.setScalar(1 + p * 3.2)
-        const m = (r as import('three').Line).material as import('three').LineBasicMaterial
-        m.opacity = (1 - p) * 0.5
+      for (const { o, r, y, ang, sp } of orbiters) {
+        const a = ang + t * sp
+        o.position.set(Math.cos(a) * r, y + Math.sin(t * 0.7 + a) * 0.28, Math.sin(a) * r)
+      }
+      for (const { o, phase } of rings) {
+        const p = ((t * 0.34 + phase) % 1) as number
+        o.scale.setScalar(1 + p * 2.6)
+        const m = (o as import('three').Line).material as import('three').LineBasicMaterial
+        m.opacity = (1 - p) * 0.45
       }
     },
   }

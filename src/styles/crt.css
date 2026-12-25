@@ -87,6 +87,15 @@ a{color:inherit;text-decoration:none}
 .holo-glass{flex:1;position:relative;overflow:hidden}
 .holo-stage{position:absolute;inset:0}
 .holo-glass canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.cta-link{margin-top:16px;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;
+  background:rgba(var(--acc-rgb),.03);border:1px solid var(--line);color:var(--bright);
+  font-size:12.5px;letter-spacing:.06em;cursor:pointer;transition:border-color .16s, background .16s, box-shadow .16s}
+.cta-link:hover{border-color:var(--acc);box-shadow:0 0 18px rgba(var(--acc-rgb),.14);color:var(--acc)}
+.cta-link .cta-cmd{color:var(--dim)}
+.cta-link .cta-arr{color:var(--acc)}
+.holo-caption{position:absolute;left:14px;top:10px;right:auto;font-size:11px;letter-spacing:.14em;
+  color:var(--phos-bright);text-shadow:0 0 10px rgba(var(--acc-rgb),.4);opacity:0;transition:opacity .2s ease}
+.holo-caption.show{opacity:1}
 .holo-hint{position:absolute;left:14px;bottom:10px;font-size:9.5px;letter-spacing:.22em;color:var(--phos-dim2)}
 .holo-ignition{position:absolute;right:14px;bottom:10px;font-size:9.5px;letter-spacing:.18em;color:var(--phos-dim2)}
 @media(max-width:1023px){ .viewgrid{grid-template-columns:1fr;grid-template-rows:auto auto} .holo{min-height:230px;height:auto;max-height:300px} }
