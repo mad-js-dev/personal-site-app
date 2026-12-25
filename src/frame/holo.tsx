@@ -38,16 +38,16 @@ export default function Holo({ view }: { view: string }) {
         const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255]
         return (0.299 * r + 0.587 * g + 0.114 * b) / 255
       }
-      const pick = (name: string, darkFallback: number, brightFallback: number) => {
+      const pick = (name: string, fallback: number) => {
         const v = css.getPropertyValue(name).trim()
         // the glass is an emissive CRT: its line-work must glow against the
         // dark phosphor — if the theme's ink is dark (light frames), ride the
-        // emissive fallbacks instead
-        return lum(v) > 0.35 ? parseInt(v, 16) : darkFallback
+        // emissive fallback instead
+        return lum(v) > 0.35 ? parseInt(v, 16) : fallback
       }
-      const PHOS = pick('--phos-text', 0xb9f6c9, 0xb9f6c9)
-      const ACC = pick('--acc', 0x63f393, 0x63f393)
-      const DIM = pick('--phos-dim', 0x2c5c3f, 0x4a8a62)
+      const PHOS = pick('--phos-text', 0xb9f6c9)
+      const ACC = pick('--acc', 0x63f393)
+      const DIM = pick('--phos-dim', 0x4a8a62)
       const BG = 0x050905
 
       const scene = new THREE.Scene()
