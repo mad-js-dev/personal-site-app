@@ -87,6 +87,23 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
     if (!ok) setView(next)
   }
 
+  /** Fit-to-glass: when the machine's screen is short, the whole content
+   *  compresses (smaller heading, tighter cards) so the four buttons stay
+   *  INSIDE the glass — there is no scroll on the panel. */
+  const [tight, setTight] = useState(false)
+  useEffect(() => {
+    const glass = document.querySelector('.bezel') ?? document.querySelector('.wmain')
+    const measure = () => {
+      const h = (glass ?? document.body).getBoundingClientRect().height
+      setTight(h > 0 && h < 560)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    if (glass) ro.observe(glass)
+    window.addEventListener('resize', measure)
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
+  }, [])
+
   const ref = useEnter<HTMLDivElement>((el, tl) => {
     tl.fromTo(el.querySelectorAll('.boot > div'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.3 }, 0)
       .fromTo(el.querySelector('.hero'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, 0.12)
@@ -114,8 +131,8 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
 
   return (
     <Shell>
-      <main className="wmain" ref={ref}>
-        <div className="viewcol" key={view} ref={viewRef}>
+      <main className={'wmain' + (tight ? ' tight' : '')} ref={ref}>
+        <div className={'viewcol' + (tight ? ' tight' : '')} key={view} ref={viewRef}>
           <div className="viewgrid">
             <div className="viewtext">
               {view === 'intro' ? (

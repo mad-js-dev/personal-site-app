@@ -69,8 +69,17 @@ a{color:inherit;text-decoration:none}
 .caret{color:var(--acc)}
 .role{margin-top:8px;color:var(--dim);font-size:13.5px;max-width:45%;line-height:1.75}
 .viewcol{flex:1;display:flex;flex-direction:column;min-height:0}
-.viewgrid{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;min-height:0;padding-top:6px}
-.holo{position:relative;border:1px solid var(--line);background:#081309;min-height:340px;display:flex;flex-direction:column;
+.viewgrid{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-rows:minmax(0,1fr);gap:26px;min-height:0;padding-top:6px}
+.wmain.tight .big{font-size:clamp(22px,2.4vw,30px)}
+.wmain.tight .role{font-size:11px;line-height:1.45;margin-top:3px}
+.wmain.tight .viewgrid{gap:12px;padding-top:2px}
+.wmain.tight .holo{min-height:0}
+.wmain.tight .cmds{gap:6px;margin-top:8px;margin-bottom:2px}
+.wmain.tight .cmd{padding:6px 10px;font-size:10.5px}
+.wmain.tight .cmd .desc{display:none}
+.wmain.tight .sync{font-size:9.5px;margin-top:2px}
+.wmain.tight .wdock{padding-top:4px;margin-top:0}
+.holo{position:relative;border:1px solid var(--line);background:#081309;min-height:0;height:100%;display:flex;flex-direction:column;
   opacity:0;transform:translateY(8px) scale(.985);transition:opacity .5s ease, transform .55s cubic-bezier(.25,.9,.3,1)}
 .holo.on{opacity:1;transform:none;transition-delay:.12s}
 .holo-glass canvas{filter:drop-shadow(0 0 7px rgba(var(--acc-rgb),.5)) drop-shadow(0 0 22px rgba(var(--acc-rgb),.22))}
@@ -79,7 +88,8 @@ a{color:inherit;text-decoration:none}
 .holo-glass canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 .holo-hint{position:absolute;left:14px;bottom:10px;font-size:9.5px;letter-spacing:.22em;color:var(--phos-dim2)}
 .holo-ignition{position:absolute;right:14px;bottom:10px;font-size:9.5px;letter-spacing:.18em;color:var(--phos-dim2)}
-@media(max-width:1023px){ .viewgrid{grid-template-columns:1fr} .holo{min-height:230px;max-height:300px} }
+@media(max-width:1023px){ .viewgrid{grid-template-columns:1fr;grid-template-rows:auto auto} .holo{min-height:230px;height:auto;max-height:300px} }
+/* short desktop windows: compress the hero + dock so the glass fits everything */
 .viewhead .big{margin-bottom:0}
 
 .cmds{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0 18px}
