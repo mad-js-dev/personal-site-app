@@ -54,14 +54,15 @@ export type HoloKind = 'monolith' | 'strata' | 'constellation' | 'dossier' | 're
 export const INTRO: SectionContent = {
   kicker: '$ whois — brais',
   description:
-    'Software builder — games, systems, AI and web. One site where all of it lives: ' +
-    'CV in the center, portfolio around it, blog in public, contact for real.',
+    'Software builder — a decade of enterprise front-ends (Vue 3, TypeScript, design systems), ' +
+    'now steering games and AI tools too. One site where all of it lives.',
   cta: { label: 'explore the work', url: '#/blog' },
   artifact: {
     kind: 'monolith',
     items: [
-      { label: 'brais', shape: 'glyph', meta: 'software builder', bright: true },
-      { label: 'games · systems · AI · web', shape: 'ruled-line', meta: 'domains' },
+      { label: 'brais', shape: 'glyph', meta: 'senior FE · vue/ts · atomic design', bright: true },
+      { label: 'design systems · SPAs · kiosks · ERP', shape: 'ruled-line', meta: 'enterprise' },
+      { label: 'games · systems · AI tools', shape: 'ruled-line', meta: 'own builds' },
       { label: 'UTC-3 · remote ok', shape: 'ruled-line', meta: 'loc' },
     ],
     sync: 'PROFILE.SYNC ██░░░░░░ whois — reading identity',
@@ -109,18 +110,20 @@ export const PORTFOLIO: SectionContent = {
 export const CV: SectionContent = {
   kicker: 'THE CENTERPIECE',
   description:
-    'DRAFT/ One page that carries everything — read it like a site here, take it as a PDF. ' +
-    'The blog and portfolio are its living annex.',
+    'Senior front-end developer — ten-plus years from animated Flash banners to enterprise ' +
+    'Vue 3 systems: design systems from Figma, architecting scalable UIs, leading teams ' +
+    'when they need leading. Here it reads like a site; it travels as a PDF.',
   cta: { label: 'cd cv/', url: '#/cv' },
   artifact: {
     kind: 'dossier',
     items: [
-      { label: 'CAREER', shape: 'ruled-line', meta: 'senior builds 2015 → now' },
-      { label: 'STACK', shape: 'ruled-line', meta: 'js/ts · c# · python · godot' },
-      { label: 'EDUCATION', shape: 'ruled-line', meta: 'cs → practice' },
-      { label: 'READY', shape: 'glyph', meta: 'rev4', bright: true },
+      { label: 'PROFILE', shape: 'ruled-line', meta: 'senior FE · vue/es6/pinia · atomic design', bright: true },
+      { label: 'CAREER', shape: 'ruled-line', meta: 'inditex ERP · uk rail kiosks · netcentric SPAs (TL)' },
+      { label: 'AROUND', shape: 'ruled-line', meta: 'gov design systems · 16-site network · mvp builds' },
+      { label: 'SPAN', shape: 'ruled-line', meta: '2007 → now — flash era to typescript' },
+      { label: 'READY', shape: 'glyph', meta: 'print-ready rev', bright: true },
     ],
-    sync: 'CV.SYNC ██████████ 100% — compiled, ready to view',
+    sync: 'CV.SYNC ██████████ 2007→2026 — compiled · open to work',
   },
 }
 
