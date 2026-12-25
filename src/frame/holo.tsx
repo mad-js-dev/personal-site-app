@@ -220,8 +220,12 @@ export default function Holo({ content }: { content: SectionContent }) {
       <span className={'holo-caption' + (caption ? ' show' : '')}>
         {caption ? `▮ ${caption.label}${caption.meta ? ' — ' + caption.meta : ''}` : ' '}
       </span>
-      <span className="holo-hint">DRAG ORBIT · WHEEL ZOOM · HOVER INFO</span>
-      {!ready && <span className="holo-ignition">CALIBRATING…</span>}
+      {content.artifact.kind !== 'identity' && (
+        <>
+          <span className="holo-hint">DRAG ORBIT · WHEEL ZOOM · HOVER INFO</span>
+          {!ready && <span className="holo-ignition">CALIBRATING…</span>}
+        </>
+      )}
     </div>
   )
 }
