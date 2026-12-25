@@ -54,32 +54,11 @@ export type SectionContent = {
 
 export type HoloKind = 'monolith' | 'strata' | 'constellation' | 'dossier' | 'relay'
 
-/* -------------------- avatar narration (P0 script) ------------------------
-   The digital avatar sits for an interview on its own machine. The console
-   prints the interview transcript — spoken answers, typed — and the face
-   chatters in sync with each answer (P3). The avatar talks in first
-   person; the "—" lines are the unheard questions. KINDS: only boot/q/a
-   /note/prompt. Timestamps are generated at play time; THE SCRIPT: */
-export type StdoutLine = {
-  kind: 'boot' | 'q' | 'a' | 'note' | 'prompt'
-  text: string
-}
-
-export const INTRO_STDOUT: StdoutLine[] = [
-  { kind: 'boot', text: 'interview --with brais --on-the-record' },
-  { kind: 'q', text: '— so, who are you?' },
-  { kind: 'a', text: "It's just me — Brais, a software builder." },
-  { kind: 'q', text: '— what do you build?' },
-  { kind: 'a', text: "Mostly enterprise front-ends. A decade of Vue 3, TypeScript, design systems from Figma." },
-  { kind: 'q', text: '— led anything?' },
-  { kind: 'a', text: "Teams when they needed it. SPAs for Siemens, Allianz. Built government design guides too." },
-  { kind: 'q', text: '— what now?' },
-  { kind: 'a', text: "Games and AI tools. That's where my own work is heading." },
-  { kind: 'q', text: '— and this screen?' },
-  { kind: 'a', text: "The buttons below open my sections — portfolio, CV, blog, contact. Pick one, see what boots." },
-  { kind: 'note', text: '(knob on the right recolors the machine · light switch under it · i18n ships with the backend)' },
-  { kind: 'prompt', text: '' },
-]
+/* -------------------- avatar narration (P0: frozen spec) ------------------
+   The digital avatar narrates the ORIGINAL home copy — no special script,
+   no Q&A, no gimmicks. On load the three paragraphs (description →
+   purpose → teaser) type letter by letter, synchronized with the avatar's
+   face chatter (mouth per char, blinks, glances). Nothing else changes. */
 
 /* ------------------------------------------------------------------ */
 
