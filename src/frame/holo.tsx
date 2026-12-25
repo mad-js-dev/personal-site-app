@@ -95,7 +95,10 @@ export default function Holo({ content }: { content: SectionContent }) {
       ctl.enableDamping = true
       ctl.dampingFactor = 0.08
       ctl.enablePan = false
-      ctl.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // identity plate faces the viewer — no camera auto-orbit (that was the
+      // perceived slow rotation); other scenes keep the idle orbit
+      ctl.autoRotate = content.artifact.kind !== 'identity'
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ctl.autoRotateSpeed = 0.9
       ctl.maxPolarAngle = Math.PI * 0.52
       ren.domElement.addEventListener('webglcontextlost', (e) => {
