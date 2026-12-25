@@ -54,9 +54,14 @@ export default function Holo({ view }: { view: string }) {
       ctl.enableDamping = true
       ctl.dampingFactor = 0.08
       ctl.enablePan = false
-      ctl.autoRotate = true
+      const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ctl.autoRotate = !prefersStill
       ctl.autoRotateSpeed = 0.9
       ctl.maxPolarAngle = Math.PI * 0.52
+      ren.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault()
+        setReady(false)
+      }, { once: true })
 
       type Built = { update?: (t: number) => void }
       const built: Built = (await buildScene(
@@ -99,7 +104,7 @@ export default function Holo({ view }: { view: string }) {
   }, [kind])
 
   return (
-    <div className="holo" aria-hidden="true">
+    <div className={'holo' + (ready ? ' on' : '')} aria-hidden="true">
       <div className="holo-head">{HOLO_TITLES[kind]}</div>
       <div className="holo-glass" ref={hostRef} />
       <span className="holo-hint">DRAG ORBIT · WHEEL ZOOM</span>

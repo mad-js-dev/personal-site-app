@@ -70,7 +70,10 @@ a{color:inherit;text-decoration:none}
 .role{margin-top:8px;color:var(--dim);font-size:13.5px;max-width:45%;line-height:1.75}
 .viewcol{flex:1;display:flex;flex-direction:column;min-height:0}
 .viewgrid{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:26px;min-height:0;padding-top:6px}
-.holo{position:relative;border:1px solid var(--line);background:#081309;min-height:340px;display:flex;flex-direction:column}
+.holo{position:relative;border:1px solid var(--line);background:#081309;min-height:340px;display:flex;flex-direction:column;
+  opacity:0;transform:translateY(8px) scale(.985);transition:opacity .5s ease, transform .55s cubic-bezier(.25,.9,.3,1)}
+.holo.on{opacity:1;transform:none;transition-delay:.12s}
+.holo-glass canvas{filter:drop-shadow(0 0 7px rgba(var(--acc-rgb),.5)) drop-shadow(0 0 22px rgba(var(--acc-rgb),.22))}
 .holo-head{padding:10px 14px;border-bottom:1px solid var(--line);font-size:10.5px;letter-spacing:.2em;color:var(--phos-dim)}
 .holo-glass{flex:1;position:relative;overflow:hidden}
 .holo-glass canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
