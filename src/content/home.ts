@@ -36,6 +36,8 @@ export type SectionContent = {
   description: string
   /** optional intro-only second paragraph (site purpose + invitation) */
   purpose?: string
+  /** optional intro-only third micro-paragraph (knob/lights + language teaser) */
+  teaser?: string
   /** the deep-link CTA to the real route — sections only; intro carries the
    *  dock buttons instead */
   cta?: { label: string; url: string }
@@ -63,6 +65,10 @@ export const INTRO: SectionContent = {
     'This screen is the machine it all runs on: the buttons below open the sections — ' +
     'the portfolio shows the work, the CV carries the record, the blog keeps the receipts, ' +
     'and the direct line stays open. Pick one, see what boots.',
+  teaser:
+    'Turn the knob on the right — the whole machine recolors in real time, and the switch ' +
+    'under it flips day and night. Language pick ships with the backend stage; the glass ' + 
+    'is ready to talk more tongues.',
   artifact: {
     kind: 'monolith',
     items: [

@@ -87,6 +87,7 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
                   <div className="big chroma">{content.kicker}</div>
                   <div className="role">{content.description}</div>
                   {content.purpose && <div className="role role-purpose">{content.purpose}</div>}
+                  {content.teaser && <div className="role role-teaser">{content.teaser}</div>}
                   {content.cta && (
                     <button
                       className="cta-link mono"
