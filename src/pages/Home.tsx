@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Holo from '../frame/holo'
 import { Shell } from '../shell/Shell'
 import { useEnter } from '../fx/view'
 import { glitchSwap } from '../fx/glitch/pipeline'
@@ -115,24 +116,27 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
     <Shell>
       <main className="wmain" ref={ref}>
         <div className="viewcol" key={view} ref={viewRef}>
-          <div className="wtop">
-            {view === 'intro' ? (
-              <div className="hero">
-                <div className="big chroma">
-                  $ whois — <span style={{ color: 'var(--bright)' }}>brais</span>
-                  <span className="caret">▊</span>
+          <div className="viewgrid">
+            <div className="viewtext">
+              {view === 'intro' ? (
+                <div className="hero">
+                  <div className="big chroma">
+                    $ whois — <span style={{ color: 'var(--bright)' }}>brais</span>
+                    <span className="caret">▊</span>
+                  </div>
+                  <div className="role">
+                    Software builder — games, systems, AI and web. One site where all of it lives:
+                    CV in the center, portfolio around it, blog in public, contact for real.
+                  </div>
                 </div>
-                <div className="role">
-                  Software builder — games, systems, AI and web. One site where all of it lives:
-                  CV in the center, portfolio around it, blog in public, contact for real.
+              ) : (
+                <div className="viewhead">
+                  <div className="big chroma">{SECTIONS[view].kicker}</div>
+                  <div className="role">{SECTIONS[view].line}</div>
                 </div>
-              </div>
-            ) : (
-              <div className="viewhead">
-                <div className="big chroma">{SECTIONS[view].kicker}</div>
-                <div className="role">{SECTIONS[view].line}</div>
-              </div>
-            )}
+              )}
+            </div>
+            <Holo view={view} />
           </div>
         </div>
 
