@@ -4,7 +4,7 @@
  * (the 3D holo), which is generated FROM the items below — change the
  * copy or the items and both the text and the scene follow.
  *
- * Branch: home-content-update. Copy is DRAFT (marked DRAFT where it waits
+ * Branch: home-content-update (preview-deployed to Vercel). Copy is DRAFT (marked DRAFT where it waits
  * for real content); Brayser rewrites inline before we lock the pass.
  */
 
