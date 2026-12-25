@@ -496,3 +496,5 @@ html.fr-light .loader-boot{color:var(--phos-dim2)}
 @keyframes deco-blink{0%,72%{opacity:1}72.01%,100%{opacity:0}}
 .hero.typing .slot-ch{filter:blur(0)}
 .hero .big{position:relative}
+
+.ride-caret.blink{animation:deco-blink .33s steps(1) infinite}
