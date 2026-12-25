@@ -55,27 +55,29 @@ export type SectionContent = {
 export type HoloKind = 'monolith' | 'strata' | 'constellation' | 'dossier' | 'relay'
 
 /* -------------------- avatar narration (P0 script) ------------------------
-   The digital avatar "processes" its own identity and the console prints
-   its stdout — matrix-flavored records, synced to the face chatter in P3.
-   Line kinds map to console render styles:
-   boot = header/scan · hex = matrix flicker · ok = [ OK ] record ·
-   sync = alignment line · todo = pending feature · prompt = final $▊
-   Timestamps are generated at play time; strings below are THE SCRIPT. */
+   The digital avatar sits for an interview on its own machine. The console
+   prints the interview transcript — spoken answers, typed — and the face
+   chatters in sync with each answer (P3). The avatar talks in first
+   person; the "—" lines are the unheard questions. KINDS: only boot/q/a
+   /note/prompt. Timestamps are generated at play time; THE SCRIPT: */
 export type StdoutLine = {
-  kind: 'boot' | 'hex' | 'ok' | 'sync' | 'todo' | 'prompt' | 'note'
+  kind: 'boot' | 'q' | 'a' | 'note' | 'prompt'
   text: string
 }
 
 export const INTRO_STDOUT: StdoutLine[] = [
-  { kind: 'boot', text: 'ident.scan(brais) ──────────░░░░' },
-  { kind: 'hex', text: '0x62 0x72 0x61 0x69 0x73 ── # "brais"' },
-  { kind: 'ok', text: 'profile = "software builder"' },
-  { kind: 'ok', text: 'stack += vue3, typescript, design-systems' },
-  { kind: 'ok', text: 'span = 2007→now (flash → typescript)' },
-  { kind: 'sync', text: 'current += games, AI tools' },
-  { kind: 'ok', text: 'mount.sections(4) :: portfolio cv blog contact' },
-  { kind: 'ok', text: 'lights = knob(right-rail) :: 7 themes + day/night' },
-  { kind: 'todo', text: 'lang.pick → i18n (backend stage)' },
+  { kind: 'boot', text: 'interview --with brais --on-the-record' },
+  { kind: 'q', text: '— so, who are you?' },
+  { kind: 'a', text: "It's just me — Brais, a software builder." },
+  { kind: 'q', text: '— what do you build?' },
+  { kind: 'a', text: "Mostly enterprise front-ends. A decade of Vue 3, TypeScript, design systems from Figma." },
+  { kind: 'q', text: '— led anything?' },
+  { kind: 'a', text: "Teams when they needed it. SPAs for Siemens, Allianz. Built government design guides too." },
+  { kind: 'q', text: '— what now?' },
+  { kind: 'a', text: "Games and AI tools. That's where my own work is heading." },
+  { kind: 'q', text: '— and this screen?' },
+  { kind: 'a', text: "The buttons below open my sections — portfolio, CV, blog, contact. Pick one, see what boots." },
+  { kind: 'note', text: '(knob on the right recolors the machine · light switch under it · i18n ships with the backend)' },
   { kind: 'prompt', text: '' },
 ]
 
