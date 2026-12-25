@@ -54,6 +54,31 @@ export type SectionContent = {
 
 export type HoloKind = 'monolith' | 'strata' | 'constellation' | 'dossier' | 'relay'
 
+/* -------------------- avatar narration (P0 script) ------------------------
+   The digital avatar "processes" its own identity and the console prints
+   its stdout — matrix-flavored records, synced to the face chatter in P3.
+   Line kinds map to console render styles:
+   boot = header/scan · hex = matrix flicker · ok = [ OK ] record ·
+   sync = alignment line · todo = pending feature · prompt = final $▊
+   Timestamps are generated at play time; strings below are THE SCRIPT. */
+export type StdoutLine = {
+  kind: 'boot' | 'hex' | 'ok' | 'sync' | 'todo' | 'prompt' | 'note'
+  text: string
+}
+
+export const INTRO_STDOUT: StdoutLine[] = [
+  { kind: 'boot', text: 'ident.scan(brais) ──────────░░░░' },
+  { kind: 'hex', text: '0x62 0x72 0x61 0x69 0x73 ── # "brais"' },
+  { kind: 'ok', text: 'profile = "software builder"' },
+  { kind: 'ok', text: 'stack += vue3, typescript, design-systems' },
+  { kind: 'ok', text: 'span = 2007→now (flash → typescript)' },
+  { kind: 'sync', text: 'current += games, AI tools' },
+  { kind: 'ok', text: 'mount.sections(4) :: portfolio cv blog contact' },
+  { kind: 'ok', text: 'lights = knob(right-rail) :: 7 themes + day/night' },
+  { kind: 'todo', text: 'lang.pick → i18n (backend stage)' },
+  { kind: 'prompt', text: '' },
+]
+
 /* ------------------------------------------------------------------ */
 
 export const INTRO: SectionContent = {
