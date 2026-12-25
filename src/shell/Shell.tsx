@@ -73,7 +73,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="top">
-        <span><b>●</b>&nbsp; $ whois — brais</span>
+        <span id="deco-line"><b>●</b>&nbsp; $ whois — brais</span>
         <span className="mid">ED.01 / 2026</span>
         <span className="topright">
           <span className="live">STATUS: OPEN TO WORK</span>

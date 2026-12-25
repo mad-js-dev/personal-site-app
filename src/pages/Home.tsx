@@ -5,6 +5,7 @@ import { useEnter } from '../fx/view'
 import { glitchSwap } from '../fx/glitch/pipeline'
 import { FLAVORS } from '../fx/glitch/flavors'
 import { INTRO, HOME_SECTIONS, type SectionContent } from '../content/home'
+import { playIntroTimeline } from '../frame/introTimeline'
 
 type SectionId = 'intro' | 'blog' | 'portfolio' | 'cv' | 'contact'
 
@@ -53,10 +54,34 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
 
   const ref = useEnter<HTMLDivElement>((el, tl) => {
     tl.fromTo(el.querySelectorAll('.boot > div'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.3 }, 0)
-      .fromTo(el.querySelector('.hero'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, 0.12)
+      .fromTo(el.querySelector('.hero, .viewhead'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45 }, 0.12)
       .fromTo(el.querySelectorAll('.cmds .cmd'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, stagger: 0.07 }, 0.28)
       .fromTo(el.querySelector('.sync'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5)
-  })
+  }, [view])
+
+  /** The intro-load ceremony — runs ONCE per page load when the machine
+   *  lands on intro: deco blinks "$" → hero types → hero out → deco picks
+   *  the header up → content stagger → buttons stagger (first visit only). */
+  const heroBeatRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (view !== 'intro') return
+    const t0 = setTimeout(() => {
+      const decoEl = document.getElementById('deco-line')
+      const heroEl = heroBeatRef.current
+      if (!decoEl || !heroEl) return
+      playIntroTimeline({
+        decoEl,
+        heroEl,
+        purposeEl: document.querySelector('.role-purpose') as HTMLElement | null,
+        teaserEl: document.querySelector('.role-teaser') as HTMLElement | null,
+        holoEl: document.querySelector('.holo') as HTMLElement | null,
+        cmdEls: document.querySelectorAll('.cmds .cmd'),
+        syncEl: document.querySelector('.sync') as HTMLElement | null,
+      })
+    }, 60)
+    return () => clearTimeout(t0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
 
   useEffect(() => {
@@ -84,7 +109,7 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
             <div className="viewtext">
               {view === 'intro' ? (
                 <div className="hero">
-                  <div className="big chroma">{content.kicker}</div>
+                  <div className="big chroma" ref={heroBeatRef}>{content.kicker}</div>
                   <div className="role">{content.description}</div>
                   {content.purpose && <div className="role role-purpose">{content.purpose}</div>}
                   {content.teaser && <div className="role role-teaser">{content.teaser}</div>}

@@ -488,3 +488,11 @@ html.fr-framed #root{padding-bottom:0}
 .loader-boot .stamp{color:var(--phos-faint)}
 .loader-boot .ok{color:var(--acc)}
 html.fr-light .loader-boot{color:var(--phos-dim2)}
+
+/* ─── intro ceremony (gsap beats) ─────────────────────────────────────── */
+.slot-ch{display:inline-block;width:1ch;letter-spacing:inherit;filter:blur(0)}
+.ride-caret{display:inline-block;width:1ch;color:var(--phos);text-shadow:0 0 6px rgba(var(--acc-rgb),.8)}
+.deco-ct{display:inline-block;color:var(--phos);margin-left:.35ch;animation:deco-blink .33s steps(1) infinite}
+@keyframes deco-blink{0%,72%{opacity:1}72.01%,100%{opacity:0}}
+.hero.typing .slot-ch{filter:blur(0)}
+.hero .big{position:relative}
