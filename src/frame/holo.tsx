@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SectionContent, ArtifactItem, HoloKind } from '../content/home'
-import { buildIdentityPlate } from './holo/identityPlate'
 
 const HOLO_TITLES: Record<string, string> = {
   identity: 'IDENTITY.SCAN — BRAIS',
@@ -59,6 +58,33 @@ export default function Holo({ content }: { content: SectionContent }) {
     setCaption(null)
     const host = hostRef.current
     if (!host) return
+
+    /* —— IDENTITY (intro): flat 2D image — no 3D environment, per Brayser —— */
+    if (content.artifact.kind === 'identity') {
+      void (async () => {
+        const { buildIdentityFlat } = await import('./holo/identityPlate')
+        if (dead) return
+        const flat = await buildIdentityFlat()
+        flat.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+        host.appendChild(flat.canvas)
+        const root = document.documentElement
+        const fit = () => flat.resize(host.clientWidth, host.clientHeight)
+        fit()
+        mo = new MutationObserver(() => {
+          flat.repaint(paletteFrom(root).phos)
+        })
+        mo.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] })
+        const ro = new ResizeObserver(fit)
+        ro.observe(host)
+        flat.repaint(paletteFrom(root).phos)
+        requestAnimationFrame(() => { if (!dead) setReady(true) })
+      })()
+      return () => {
+        dead = true
+        mo?.disconnect()
+        while (host.firstChild) host.removeChild(host.firstChild)
+      }
+    }
 
     void (async () => {
       const [THREE, { OrbitControls }] = await Promise.all([
@@ -221,7 +247,6 @@ async function dispatchScene(
   hitList: Array<{ mesh: import('three').Mesh; item: ArtifactItem }>,
   scene: import('three').Scene,
 ): Promise<unknown> {
-  if (kind === 'identity') return buildIdentityPlate(items as never, THREE, H as never, hitList, scene)
   return buildScene(kind, items, THREE, H as { L: (geo: import('three').BufferGeometry, role: Role, opacity?: number) => import('three').Object3D; raw: (mat: import('three').LineBasicMaterial | import('three').PointsMaterial, role: Role) => import('three').Material; hitProxy: (at: [number, number, number], r: number) => import('three').Mesh }, hitList, scene)
 }
 
