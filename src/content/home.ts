@@ -34,8 +34,11 @@ export type SectionContent = {
   kicker: string
   /** one-liner under the heading */
   description: string
-  /** the deep-link CTA to the real route of this section */
-  cta: { label: string; url: string }
+  /** optional intro-only second paragraph (site purpose + invitation) */
+  purpose?: string
+  /** the deep-link CTA to the real route — sections only; intro carries the
+   *  dock buttons instead */
+  cta?: { label: string; url: string }
   /** artifact spec — the 3D holo is generated from these items */
   artifact: {
     /** scene archetype the generator expands */
@@ -54,9 +57,12 @@ export type HoloKind = 'monolith' | 'strata' | 'constellation' | 'dossier' | 're
 export const INTRO: SectionContent = {
   kicker: '$ whois — brais',
   description:
-    'Software builder — a decade of enterprise front-ends (Vue 3, TypeScript, design systems), ' +
-    'now steering games and AI tools too. One site where all of it lives.',
-  cta: { label: 'explore the work', url: '#/blog' },
+    'Brais is just me — a software builder. A decade of enterprise front-ends ' +
+    '(Vue 3, TypeScript, design systems), now steering games and AI tools too.',
+  purpose:
+    'This screen is the machine it all runs on: the buttons below open the sections — ' +
+    'the portfolio shows the work, the CV carries the record, the blog keeps the receipts, ' +
+    'and the direct line stays open. Pick one, see what boots.',
   artifact: {
     kind: 'monolith',
     items: [

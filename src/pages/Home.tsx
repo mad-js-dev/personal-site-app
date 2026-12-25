@@ -86,23 +86,28 @@ export default function Home({ initialSection }: { initialSection?: Exclude<Sect
                 <div className="hero">
                   <div className="big chroma">{content.kicker}</div>
                   <div className="role">{content.description}</div>
-                  <button
-                    className="cta-link mono"
-                    onClick={() => { window.location.hash = content.cta.url.replace(/^#/, '') }}
-                  >
-                    <span className="cta-cmd">$ </span>{content.cta.label} <span className="cta-arr">↗</span>
-                  </button>
+                  {content.purpose && <div className="role role-purpose">{content.purpose}</div>}
+                  {content.cta && (
+                    <button
+                      className="cta-link mono"
+                      onClick={() => { window.location.hash = content.cta!.url.replace(/^#/, '') }}
+                    >
+                      <span className="cta-cmd">$ </span>{content.cta.label} <span className="cta-arr">↗</span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="viewhead">
                   <div className="big chroma">{content.kicker}</div>
                   <div className="role">{content.description}</div>
-                  <button
-                    className="cta-link mono"
-                    onClick={() => { window.location.hash = content.cta.url.replace(/^#/, '') }}
-                  >
-                    <span className="cta-cmd">$ </span>{content.cta.label} <span className="cta-arr">↗</span>
-                  </button>
+                  {content.cta && (
+                    <button
+                      className="cta-link mono"
+                      onClick={() => { window.location.hash = content.cta!.url.replace(/^#/, '') }}
+                    >
+                      <span className="cta-cmd">$ </span>{content.cta.label} <span className="cta-arr">↗</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>
