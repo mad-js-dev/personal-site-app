@@ -59,29 +59,20 @@ export default function Holo({ content }: { content: SectionContent }) {
     const host = hostRef.current
     if (!host) return
 
-    /* —— IDENTITY (intro): flat 2D image — no 3D environment, per Brayser —— */
+    /* —— IDENTITY (intro): the photo as a plain <img>, nothing fancy —— */
     if (content.artifact.kind === 'identity') {
       void (async () => {
-        const { buildIdentityFlat } = await import('./holo/identityPlate')
+        const { IDENTITY_PHOTO_URL } = await import('./holo/identityPlate')
         if (dead) return
-        const flat = await buildIdentityFlat()
-        flat.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
-        host.appendChild(flat.canvas)
-        const root = document.documentElement
-        const fit = () => flat.resize(host.clientWidth, host.clientHeight)
-        fit()
-        mo = new MutationObserver(() => {
-          flat.repaint(paletteFrom(root).phos)
-        })
-        mo.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] })
-        const ro = new ResizeObserver(fit)
-        ro.observe(host)
-        flat.repaint(paletteFrom(root).phos)
-        requestAnimationFrame(() => { if (!dead) setReady(true) })
+        const img = document.createElement('img')
+        img.src = IDENTITY_PHOTO_URL
+        img.alt = 'brais'
+        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain'
+        host.appendChild(img)
+        img.onload = () => { if (!dead) setReady(true) }
       })()
       return () => {
         dead = true
-        mo?.disconnect()
         while (host.firstChild) host.removeChild(host.firstChild)
       }
     }
