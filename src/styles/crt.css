@@ -87,7 +87,8 @@ a{color:inherit;text-decoration:none}
 .holo-glass{flex:1;position:relative;overflow:hidden}
 .holo-stage{position:absolute;inset:0}
 .holo-glass canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
-.role-purpose{margin-top:12px;color:var(--phos-dim2)}
+.role + .role-purpose, .role-purpose{margin-top:26px;color:var(--phos-dim2)}
+.role-purpose + .role-teaser{margin-top:22px}
 .role-teaser{margin-top:10px;font-size:11px;max-width:65%;line-height:1.6;color:var(--phos-dim2)}
 .cta-link{margin-top:16px;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;
   background:rgba(var(--acc-rgb),.03);border:1px solid var(--line);color:var(--bright);
