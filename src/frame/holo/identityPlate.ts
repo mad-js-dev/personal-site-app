@@ -238,12 +238,9 @@ export async function buildIdentityPlate(
 
   scene.add(group)
 
-  return {
-    update: (t: number) => {
-      group.rotation.y = -0.62 + ((t * (Math.PI * 2) / 11) % (Math.PI * 2)) + Math.sin(t * .4) * .04
-      group.position.y = Math.sin(t * .9) * .035
-      orbitRing.rotation.z = t * .32
-    },
-  }
+  // static presentation — no auto rotation (per Brayser: the 360 spin was
+  // for the shelved 3d-mesh concept); drag-orbit remains available
+  group.rotation.y = -0.62
+  return {}
 }
 
